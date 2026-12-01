@@ -9,6 +9,7 @@ import { Badge } from '../../components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../components/ui/card';
 import { NIVEAUX_ACCES } from './constants';
 import { ServiceAppsCard } from './ServiceAppsCard';
+import { UserSongsFields } from './SongsAccess';
 import PasswordRules from '../../components/PasswordRules';
 import { isStrongPassword } from '../../lib/passwordPolicy';
 
@@ -191,6 +192,7 @@ même limite pour éviter un 403 après coup. */}
                     </span>
                   </label>
                 )}
+                {editingUser && <UserSongsFields form={userForm} setForm={setUserForm} />}
                 {editingUser && (
                   <label className="flex items-start gap-2 text-sm" data-testid="user-portal-only">
                     <input

@@ -1557,6 +1557,8 @@ export default function Administration() {
           niveau_acces: userForm.niveau_acces,
           username: userForm.username,
           songs_access: userForm.songs_access !== false,
+          songs_entity_id: userForm.songs_entity_id || '',
+          songs_role: userForm.songs_role || '',
           portal_only: !!userForm.portal_only,
         });
         toast.success("Utilisateur modifié");
@@ -1588,6 +1590,8 @@ export default function Administration() {
       full_name: user.full_name,
       niveau_acces: user.niveau_acces,
       songs_access: user.songs_access !== false,
+      songs_entity_id: user.songs_entity_id || '',
+      songs_role: user.songs_role || '',
       portal_only: !!user.portal_only,
     });
     setEditingUser(user);

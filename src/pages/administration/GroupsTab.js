@@ -14,6 +14,7 @@ import { Badge } from '../../components/ui/badge';
 import { Switch } from '../../components/ui/switch';
 import { ADMINISTRATION_PERMISSIONS, API, PERMISSION_MATRIX_MODULES, SEGMENTABLE_PERMISSIONS, SEGMENTABLE_PERMISSION_LABELS } from './constants';
 import { ScopeChecklist } from './panels';
+import { GroupSongsBlock } from './SongsAccess';
 
 export function GroupsTab({
   currentUser,
@@ -280,6 +281,10 @@ export function GroupsTab({
                     ))}
                   </div>
                 </div>
+                <GroupSongsBlock
+                  permissions={groupForm.permissions}
+                  onChange={(permissions) => setGroupForm({ ...groupForm, permissions })}
+                />
                 {groupForm.permissions.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-2">
                     {groupForm.permissions.map((p) => (

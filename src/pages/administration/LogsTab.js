@@ -235,49 +235,43 @@ export function LogsTab({
                 <div className="rounded-md bg-muted/50 p-3 whitespace-pre-wrap break-words">
                   {selectedLog.details || "Aucun détail"}
                 </div>
-                <div>
-                  <p className="font-semibold mb-2">
-                    Actions réalisées par {selectedLog.user_name}
-                  </p>
-                  {(() => {
-                    const userActions = logs.filter(
-                      (l) => l.user_id === selectedLog.user_id,
-                    );
-                    return (
-                      <>
-                        <p className="text-xs text-muted-foreground mb-2">
-                          {userActions.length} action(s) dans l'historique
-                          chargé
-                        </p>
-                        <ul className="space-y-1 max-h-64 overflow-y-auto">
-                          {userActions.map((l) => (
-                            <li
-                              key={l.id}
-                              className={`flex gap-2 items-start rounded px-2 py-1 ${
-                                l.id === selectedLog.id
-                                  ? "bg-primary/10"
-                                  : ""
-                              }`}
-                            >
-                              <span>{getActionIcon(l.action)}</span>
-                              <div className="flex-1 min-w-0">
-                                <p className="font-medium">{l.action}</p>
-                                <p className="text-xs text-muted-foreground break-words whitespace-pre-wrap">
-                                  {l.details}
-                                </p>
-                              </div>
-                              <span className="text-xs text-muted-foreground font-mono shrink-0">
-                                {new Date(l.timestamp).toLocaleString(
-                                  "fr-FR",
-                                )}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    );
-                  })()}
-                </div>
+                {(() => {
+                  const who = selectedLog.user_id;
+                  const baseName = (selectedLog.user_name || "").split(" — ")[0].trim();
+                  const byUser = logs.filter((l) => l.user_id === who);
+                  // Actions faites PAR d'autres mais qui concernent cette personne (compte modifié, droits, planning, absence…) :
+                  // elles citent son nom, ou son identifiant (complet ou « [8 premiers caractères] »).
+                  const mentions = (l) => {
+                    const d = (l.details || "") + " " + (l.action || "");
+                    return d.includes(who) || d.includes(`[${(who || "").slice(0, 8)}]`) || (baseName.length >= 4 && d.toLowerCase().includes(baseName.toLowerCase()));
+                  };
+                  const forUser = logs.filter((l) => l.user_id !== who && mentions(l));
+                  const Item = ({ l }) => (
+                    <li className={`flex gap-2 items-start rounded px-2 py-1 ${l.id === selectedLog.id ? "bg-primary/10" : ""}`}>
+                      <span>{getActionIcon(l.action)}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium">{l.action}</p>
+                        <p className="text-xs text-muted-foreground break-words whitespace-pre-wrap">{l.details}</p>
+                        {l.user_id !== who && <p className="text-xs text-muted-foreground">par {l.user_name}</p>}
+                      </div>
+                      <span className="text-xs text-muted-foreground font-mono shrink-0">{new Date(l.timestamp).toLocaleString("fr-FR")}</span>
+                    </li>
+                  );
+                  return (
+                    <>
+                      <div data-testid="logs-by-user">
+                        <p className="font-semibold mb-2">Actions réalisées par {selectedLog.user_name}</p>
+                        <p className="text-xs text-muted-foreground mb-2">{byUser.length} action(s) dans l'historique chargé</p>
+                        <ul className="space-y-1 max-h-64 overflow-y-auto">{byUser.map((l) => <Item key={l.id} l={l} />)}</ul>
+                      </div>
+                      <div data-testid="logs-for-user">
+                        <p className="font-semibold mb-2">Actions réalisées pour {baseName || selectedLog.user_name}</p>
+                        <p className="text-xs text-muted-foreground mb-2">{forUser.length} action(s) faites par d'autres personnes et qui le concernent (compte, droits, planning, absences…)</p>
+                        <ul className="space-y-1 max-h-64 overflow-y-auto">{forUser.map((l) => <Item key={l.id} l={l} />)}</ul>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </>
           )}

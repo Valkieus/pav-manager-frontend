@@ -14,6 +14,7 @@ import { API, BRANCH_MEMBER_MATCH, BRANCH_TO_NODES, OrgChart } from './dashboard
 import { DayPreviewDialog } from './dashboard/DayPreviewDialog';
 import { RetardDialog } from './dashboard/RetardDialog';
 import { OrgNodeDialog } from './dashboard/OrgNodeDialog';
+import { OrgVersionsDialog } from './dashboard/OrgVersionsDialog';
 import { CharismaDialog } from './dashboard/CharismaDialog';
 import { PortalEditorDialog } from './dashboard/PortalEditorDialog';
 import { mergeLinks, visibleLinks } from './dashboard/portalLinks';
@@ -51,6 +52,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [orgData, setOrgData] = useState(null);
+  const [orgVersionsOpen, setOrgVersionsOpen] = useState(false);
   const [techniciens, setTechniciens] = useState([]);
   const [brief, setBrief] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -460,7 +462,14 @@ paraît disproportionné sur desktop. */}
       {/* Organigramme — visible to everyone, Membre included */}
       <Card className="animate-fadeIn stagger-5 rounded-2xl border-primary/10 shadow-sm">
         <CardHeader>
-          <CardTitle>Organigramme PAV</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            Organigramme PAV
+            {isSuperAdmin() && (
+              <button type="button" onClick={() => setOrgVersionsOpen(true)} className="ml-auto inline-flex items-center gap-1 rounded-md border bg-background px-2 py-1 text-xs font-normal text-muted-foreground hover:text-foreground" data-testid="org-versions-btn">
+                Versions
+              </button>
+            )}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <OrgChart
@@ -473,6 +482,9 @@ paraît disproportionné sur desktop. */}
 
       {/* Branch detail dialog: name + responsables (italic) on the left,
 scrollable member list on the right. */}
+      {isSuperAdmin() && (
+        <OrgVersionsDialog open={orgVersionsOpen} onOpenChange={setOrgVersionsOpen} onLiveChange={setOrgData} />
+      )}
       <OrgNodeDialog
             branchMembers={branchMembers}
             isMembre={isMembre}

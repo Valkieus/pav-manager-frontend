@@ -8,8 +8,6 @@ import { Badge } from '../components/ui/badge';
 import { TableHead } from '../components/ui/table';
 import { toast } from 'sonner';
 import { Loader2, LayoutDashboard, ArrowRightLeft, StickyNote, Boxes, Contact2, ChevronDown, ChevronUp, AlertTriangle, QrCode } from 'lucide-react';
-const ParcMateriel = lazyWithRetry(() => import('./ParcMateriel'));
-const KioskParc = lazyWithRetry(() => import('./parc/KioskParc'));
 import { sanitizeContainer } from '../lib/safeHtml';
 import {
   downloadOrShareFile,
@@ -23,6 +21,9 @@ import { LogistiqueStock } from './logistique/LogistiqueStock';
 import { LogistiqueEntreesSorties } from './logistique/LogistiqueEntreesSorties';
 import { LogistiqueDashboard } from './logistique/LogistiqueDashboard';
 import { LogistiqueHeader } from './logistique/LogistiqueHeader';
+
+const ParcMateriel = lazyWithRetry(() => import('./ParcMateriel'));
+const KioskParc = lazyWithRetry(() => import('./parc/KioskParc'));
 // Bibliothèque lourde (~330 Ko) : chargée seulement quand on exporte, pas à l'ouverture de la page.
 let XLSX;
 const loadXLSX = async () => { XLSX = XLSX || (await import('xlsx-js-style')); };

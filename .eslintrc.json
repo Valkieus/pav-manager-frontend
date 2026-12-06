@@ -1,0 +1,10 @@
+{
+  "extends": ["react-app"],
+  "overrides": [
+    {
+      "files": ["src/service-worker.js"],
+      "env": { "serviceworker": true },
+      "rules": { "no-restricted-globals": "off" }
+    }
+  ]
+}

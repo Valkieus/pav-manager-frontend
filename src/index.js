@@ -4,7 +4,7 @@ import "@/index.css";
 import App from "@/App";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import "@/utils/pwaInstall"; // enregistre le listener beforeinstallprompt le plus tot possible
-import { isChunkError, reloadForNewVersion } from "@/lib/lazyWithRetry";
+import { isChunkError, prefetchLazyRoutes, reloadForNewVersion } from "@/lib/lazyWithRetry";
 
 // Nouvelle version déployée pendant qu'un onglet est ouvert : un chunk JS
 // introuvable déclenche un rechargement unique au lieu d'un écran d'erreur.
@@ -22,5 +22,4 @@ root.render(
 );
 
 // Pages préchargées en arrière-plan une fois l'application affichée (voir lib/lazyWithRetry.js).
-import { prefetchLazyRoutes } from './lib/lazyWithRetry';
 window.addEventListener('load', () => setTimeout(prefetchLazyRoutes, 1500));

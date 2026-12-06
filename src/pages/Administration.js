@@ -129,7 +129,7 @@ export default function Administration() {
   // au niveau du bouton, donc sûr d'ouvrir la vue à Admin (lecture seule).
   const canViewReadOnlyTabs = isAdmin() || isReadOnlyAdmin;
   const [activeTab, setActiveTab] = useState(() =>
-    ["Coordination"].includes(currentUser?.niveau_acces) || (currentUser?.module_permissions || []).includes("admin.groups") && !["Super Admin", "Admin", "Admin (lecture seule)"].includes(currentUser?.niveau_acces) ? "groups" : "users",
+    ["Coordination"].includes(currentUser?.niveau_acces) || ((currentUser?.module_permissions || []).includes("admin.groups") && !["Super Admin", "Admin", "Admin (lecture seule)"].includes(currentUser?.niveau_acces)) ? "groups" : "users",
   );
   const [users, setUsers] = useState([]);
   // Compte tablette « Régisseurs iPad » (Super Admin) : session permanente,
@@ -273,7 +273,7 @@ export default function Administration() {
   const [systemStatusUpdatedAt, setSystemStatusUpdatedAt] = useState(null);
   const [infraStatus, setInfraStatus] = useState(null);
   const [infraStatusLoading, setInfraStatusLoading] = useState(false);
-  const [infraStatusUpdatedAt, setInfraStatusUpdatedAt] = useState(null);
+  const [, setInfraStatusUpdatedAt] = useState(null);
 
   // Droits d'accès tab — role-permissions matrix, fetched only when opened
   // (Super Admin only).
@@ -390,15 +390,13 @@ export default function Administration() {
   const [supSection, setSupSection] = useState("overview"); // sous-section de la Supervision
   const [b2Status, setB2Status] = useState(null);
   const [b2StatusLoading, setB2StatusLoading] = useState(false);
-  const [b2StatusUpdatedAt, setB2StatusUpdatedAt] = useState(null);
-  const [cloudinaryStatus, setCloudinaryStatus] = useState(null);
+  const [, setB2StatusUpdatedAt] = useState(null);
+  const [, setCloudinaryStatus] = useState(null);
   const [r2Status, setR2Status] = useState(null);
   const [r2Backing, setR2Backing] = useState(false);
   const [dataBackup, setDataBackup] = useState(null);
   const [dataBacking, setDataBacking] = useState(false);
   const [cloudinaryCfg, setCloudinaryCfg] = useState(null);
-  const [cloudinaryForm, setCloudinaryForm] = useState({ cloud: "", api_key: "", api_secret: "" });
-  const [cloudinarySaving, setCloudinarySaving] = useState(false);
   const [ledMigration, setLedMigration] = useState(null);
   const [ledMigrating, setLedMigrating] = useState(false);
   const [b2LimitInputs, setB2LimitInputs] = useState({
@@ -643,33 +641,6 @@ export default function Administration() {
       toast.error(err.response?.data?.detail || "Impossible de lancer la migration");
     } finally {
       setLedMigrating(false);
-    }
-  };
-
-  const handleSaveCloudinary = async () => {
-    setCloudinarySaving(true);
-    try {
-      const res = await axios.put(`${API}/admin/infra/cloudinary-config`, cloudinaryForm);
-      toast.success(`Cloudinary connecté (réglage d'envoi ${res.data.preset_state})`);
-      setCloudinaryForm({ cloud: "", api_key: "", api_secret: "" });
-      await fetchCloudinaryConfig();
-      await fetchCloudinaryStatus();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || "Enregistrement impossible");
-    } finally {
-      setCloudinarySaving(false);
-    }
-  };
-
-  const handleDeleteCloudinary = async () => {
-    if (!window.confirm("Déconnecter Cloudinary ? Les nouveaux envois du site LED reviendront au stockage B2. Les fichiers déjà chez Cloudinary restent affichés.")) return;
-    try {
-      await axios.delete(`${API}/admin/infra/cloudinary-config`);
-      toast.success("Cloudinary déconnecté");
-      await fetchCloudinaryConfig();
-      await fetchCloudinaryStatus();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || "Erreur");
     }
   };
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, Suspense } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import lazyWithRetry from '../lib/lazyWithRetry';
 import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
@@ -384,7 +384,7 @@ export default function Logistique({ kioskMode = false }) {
   const [filterSeancePoste, setFilterSeancePoste] = useState('all');
   // Caméras indisponibles (ex. Caméra 1 jusqu'au 31/12) : {poste: {until}} — visibles mais verrouillées.
   const [camIndispo, setCamIndispo] = useState({});
-  const loadCamIndispo = async () => { try { setCamIndispo((await axios.get(`${API}/logistique/cameras-indispo`)).data || {}); } catch { /* verrouillage non affiché */ } };
+  const loadCamIndispo = useCallback(async () => { try { setCamIndispo((await axios.get(`${API}/logistique/cameras-indispo`)).data || {}); } catch { /* verrouillage non affiché */ } }, []);
   const fmtUntil = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR') : '');
   const reactivateCam = async (poste) => {
     try { setCamIndispo((await axios.put(`${API}/logistique/cameras-indispo/${encodeURIComponent(poste)}`, { disabled: false })).data || {}); toast.success(`${poste} réactivée`); } catch (e) { toast.error(e.response?.data?.detail || 'Action impossible'); }
@@ -402,12 +402,7 @@ export default function Logistique({ kioskMode = false }) {
     commentaire: ''
   });
 
-  useEffect(() => {
-    fetchAll();
-    loadCamIndispo();
-  }, []);
-
-  const fetchAll = async () => {
+  const fetchAll = useCallback(async () => {
     setLoading(true);
     if (kioskMode) {
       // Compte tablette : seules les fiches Entrées/Sorties et l'effectif
@@ -452,7 +447,12 @@ export default function Logistique({ kioskMode = false }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [kioskMode]);
+
+  useEffect(() => {
+    fetchAll();
+    loadCamIndispo();
+  }, [fetchAll, loadCamIndispo]);
 
   // ================= MATERIEL (Stock & Inventaire) =================
   const resetForm = () => {

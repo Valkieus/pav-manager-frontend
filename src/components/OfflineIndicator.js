@@ -1,5 +1,5 @@
 import { useOffline } from '../contexts/OfflineContext';
-import { Wifi, WifiOff, RefreshCw } from 'lucide-react';
+import { WifiOff, RefreshCw } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 

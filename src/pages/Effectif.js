@@ -22,7 +22,7 @@ import { invalidateTechniciensCache } from "../lib/technicienCache";
 import TeamAbsenceDashboard from "./TeamAbsenceDashboard";
 
 import { sanitizeContainer } from '../lib/safeHtml';
-import { LIVE_POLES, POLES, isLiveMember, polesOf, toRaw } from './effectif/poles';
+import { POLES, isLiveMember, polesOf, toRaw } from './effectif/poles';
 import { API, NIVEAU_ORDER, XLSX, getBranchColor, loadXLSX } from './effectif/constants';
 import { TechDetailDialog } from './effectif/TechDetailDialog';
 import { EffectifList } from './effectif/EffectifList';
@@ -30,7 +30,6 @@ import { EffectifToolbar } from './effectif/EffectifToolbar';
 import { TechEditDialog } from './effectif/TechEditDialog';
 import { PosteManagerDialog } from './effectif/PosteManagerDialog';
 import { BadgesQueueDialog } from './effectif/BadgesQueueDialog';
-import { PendingTechniciensDialog } from './effectif/PendingTechniciensDialog';
 
 
 
@@ -89,9 +88,7 @@ export default function Effectif() {
     email: "",
   });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+
 
   // Deep-link support : arriver sur /effectif?tech=<id> (depuis l'organigramme
   // du Dashboard, ou toute autre page) ouvre directement la fiche de cette
@@ -119,7 +116,9 @@ export default function Effectif() {
     );
   }, [loading, techniciens, searchParams, setSearchParams]);
 
-  const fetchData = async () => {
+  const restrictToBranches = !isAdminOrReadOnly();
+  const branches = user?.branches;
+  const fetchData = useCallback(async () => {
     try {
       const [techRes, enumsRes] = await Promise.all([
         axios.get(`${API}/techniciens`),
@@ -129,9 +128,9 @@ export default function Effectif() {
       // Coordination/Responsable users with an assigned branch scope only
       // see their own branch(es) here; Admin/Super Admin (and Responsables
       // with no branch assigned) see the full Effectif.
-      if (!isAdminOrReadOnly() && user?.branches?.length) {
+      if (restrictToBranches && branches?.length) {
         list = list.filter((t) =>
-          (t.branches || []).some((b) => user.branches.includes(b)),
+          (t.branches || []).some((b) => branches.includes(b)),
         );
       }
       // `branches` = pôles (alignés sur l'organigramme) pour tout l'affichage ; `branches_raw` = valeurs enregistrées.
@@ -142,7 +141,9 @@ export default function Effectif() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [restrictToBranches, branches]);
+
+  useEffect(() => { fetchData(); }, [fetchData]);
 
   const resetForm = useCallback(() => {
     setForm({
@@ -217,14 +218,6 @@ export default function Effectif() {
     }));
   };
 
-  const toggleSousBranche = (sb) => {
-    setForm((prev) => ({
-      ...prev,
-      sous_branches: prev.sous_branches.includes(sb)
-        ? prev.sous_branches.filter((s) => s !== sb)
-        : [...prev.sous_branches, sb],
-    }));
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -356,22 +349,11 @@ export default function Effectif() {
   // validation Coordination avant d'intégrer l'effectif ----
   const canApproveTechniciens = () =>
     ["Super Admin", "Admin", "Coordination"].includes(user?.niveau_acces);
-  const [pendingManagerOpen, setPendingManagerOpen] = useState(false);
-  const [pendingTechs, setPendingTechs] = useState([]);
-  const [pendingTechsLoading, setPendingTechsLoading] = useState(false);
-  const [pendingActionBusy, setPendingActionBusy] = useState(null);
-  const [rejectingPendingId, setRejectingPendingId] = useState(null);
-  const [pendingRejectMessage, setPendingRejectMessage] = useState("");
-
   const fetchPendingTechs = async () => {
-    setPendingTechsLoading(true);
     try {
-      const res = await axios.get(`${API}/techniciens/pending`);
-      setPendingTechs(res.data);
+      await axios.get(`${API}/techniciens/pending`);
     } catch (err) {
       toast.error("Erreur lors du chargement des fiches en attente");
-    } finally {
-      setPendingTechsLoading(false);
     }
   };
 
@@ -379,42 +361,6 @@ export default function Effectif() {
     if (canApproveTechniciens()) fetchPendingTechs();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (pendingManagerOpen) fetchPendingTechs();
-  }, [pendingManagerOpen]);
-
-  const handleApprovePending = async (techId) => {
-    setPendingActionBusy(techId);
-    try {
-      await axios.post(`${API}/techniciens/${techId}/approve`);
-      toast.success("Fiche validée et ajoutée à l'effectif");
-      setPendingTechs((prev) => prev.filter((t) => t.id !== techId));
-      invalidateTechniciensCache();
-      fetchData();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || "Erreur");
-    } finally {
-      setPendingActionBusy(null);
-    }
-  };
-
-  const handleRejectPending = async (techId) => {
-    setPendingActionBusy(techId);
-    try {
-      await axios.post(`${API}/techniciens/${techId}/reject`, {
-        message: pendingRejectMessage || null,
-      });
-      toast.success("Fiche rejetée");
-      setPendingTechs((prev) => prev.filter((t) => t.id !== techId));
-      setRejectingPendingId(null);
-      setPendingRejectMessage("");
-    } catch (err) {
-      toast.error(err.response?.data?.detail || "Erreur");
-    } finally {
-      setPendingActionBusy(null);
-    }
-  };
 
   // ---- Gestion des badges — Coordination+ (fusionné dans la fiche technicien) ----
   // Explicitly excludes Responsable (visibilité badge retirée des droits Responsable).

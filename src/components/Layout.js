@@ -68,12 +68,10 @@ import {
   ArrowDown,
   Lightbulb,
   IdCard,
-  Music,
   ExternalLink,
   FlaskConical,
 } from "lucide-react";
 import {
-  isPushSupported,
   getPushSubscriptionState,
   syncPushSubscription,
   subscribeToPush,
@@ -282,7 +280,6 @@ export const Layout = ({ children }) => {
     isSuperAdmin,
     mustChangePassword,
     changePassword,
-    canManage,
     onboardingSeen,
     markOnboardingSeen,
     viewAs,

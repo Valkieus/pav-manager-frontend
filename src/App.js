@@ -40,12 +40,6 @@ const Administration = lazyWithRetry(() => import("./pages/Administration"));
 const Communication = lazyWithRetry(() => import("./pages/Communication"));
 const PublicReservation = lazyWithRetry(() => import("./pages/PublicReservation"));
 
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background">
-    <DelayedLogo />
-  </div>
-);
-
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading, user } = useAuth();

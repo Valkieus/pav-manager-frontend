@@ -98,12 +98,13 @@ export function buildEvenementExportSVG({ titre, rdv, cols, sections, roles, aff
       text(10, y + (ROW_H * slots) / 2 + 5, role.label, 13, 700, '#000', 'start');
       for (let s = 0; s < slots; s++) {
         const key = `${role.key}_${s}`;
+        const rowY = y + s * ROW_H;
         cols.forEach((c, ci) => {
           const x = LABEL_W + ci * COL_W;
           const blocked = !!(blockedCells[key] || [])[ci];
           const nom = (affectations[key] || [])[ci];
-          parts.push(`<rect x="${x}" y="${y + s * ROW_H}" width="${COL_W}" height="${ROW_H}" fill="${blocked ? '#d1d5db' : '#ffffff'}" stroke="#000" />`);
-          if (!blocked && nom) text(x + COL_W / 2, y + s * ROW_H + ROW_H / 2 + 5, String(nom).toUpperCase(), 12, 500, '#000');
+          parts.push(`<rect x="${x}" y="${rowY}" width="${COL_W}" height="${ROW_H}" fill="${blocked ? '#d1d5db' : '#ffffff'}" stroke="#000" />`);
+          if (!blocked && nom) text(x + COL_W / 2, rowY + ROW_H / 2 + 5, String(nom).toUpperCase(), 12, 500, '#000');
         });
       }
       y += ROW_H * slots;

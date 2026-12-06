@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
@@ -71,10 +71,8 @@ export default function SallesAdmin({ embedded = false }) {
 
   // Dialog states
   const [salleDialogOpen, setSalleDialogOpen] = useState(false);
-  const [creneauDialogOpen, setCreneauDialogOpen] = useState(false);
   const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const [editingSalle, setEditingSalle] = useState(null);
-  const [editingCreneau, setEditingCreneau] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   // Filter
@@ -92,11 +90,8 @@ export default function SallesAdmin({ embedded = false }) {
   });
 
   // Forms
-  const [salleForm, setSalleForm] = useState({
+  const [, setSalleForm] = useState({
     nom: '', capacite: '', equipements: '', description: ''
-  });
-  const [creneauForm, setCreneauForm] = useState({
-    nom: '', heure_debut: '', heure_fin: ''
   });
   const [linkForm, setLinkForm] = useState({
     nom: '', duree_heures: 24, mot_de_passe: '', salles_ids: []
@@ -251,31 +246,6 @@ export default function SallesAdmin({ embedded = false }) {
   };
 
   // Salle handlers
-  const handleSalleSubmit = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      const data = {
-        ...salleForm,
-        capacite: salleForm.capacite ? parseInt(salleForm.capacite) : null
-      };
-      if (editingSalle) {
-        await axios.put(`${API}/salles/${editingSalle.id}`, data);
-        toast.success('Salle modifiée');
-      } else {
-        await axios.post(`${API}/salles`, data);
-        toast.success('Salle créée');
-      }
-      setSalleDialogOpen(false);
-      setSalleForm({ nom: '', capacite: '', equipements: '', description: '' });
-      setEditingSalle(null);
-      fetchData();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || 'Erreur');
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   const saveSalle = async (data) => {
     setSubmitting(true);
@@ -328,40 +298,6 @@ export default function SallesAdmin({ embedded = false }) {
     try {
       await axios.delete(`${API}/salles/${id}`);
       toast.success('Salle supprimée');
-      fetchData();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || 'Erreur');
-    }
-  };
-
-  // Creneau handlers
-  const handleCreneauSubmit = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      if (editingCreneau) {
-        await axios.put(`${API}/creneaux/${editingCreneau.id}`, creneauForm);
-        toast.success('Créneau modifié');
-      } else {
-        await axios.post(`${API}/creneaux`, creneauForm);
-        toast.success('Créneau créé');
-      }
-      setCreneauDialogOpen(false);
-      setCreneauForm({ nom: '', heure_debut: '', heure_fin: '' });
-      setEditingCreneau(null);
-      fetchData();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || 'Erreur');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleDeleteCreneau = async (id) => {
-    if (!window.confirm('Supprimer ce créneau ?')) return;
-    try {
-      await axios.delete(`${API}/creneaux/${id}`);
-      toast.success('Créneau supprimé');
       fetchData();
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Erreur');

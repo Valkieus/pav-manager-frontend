@@ -269,12 +269,6 @@ export default function Dashboard() {
   const allowedNodes = isRestricted
     ? user.branches.flatMap((b) => BRANCH_TO_NODES[b] || [])
     : null;
-  const visibleBranchesStats = isRestricted
-    ? (stats?.branches_stats || []).filter((item) =>
-        user.branches.includes(item.branche),
-      )
-    : stats?.branches_stats || [];
-
   const branchMembers =
     selectedNode && BRANCH_MEMBER_MATCH[selectedNode.name]
       ? techniciens.filter(BRANCH_MEMBER_MATCH[selectedNode.name])

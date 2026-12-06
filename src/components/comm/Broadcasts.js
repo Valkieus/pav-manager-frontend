@@ -16,7 +16,7 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
 
 // ---- Boîte de réception : messages ciblés reçus ----
-function Inbox_({ onUnreadChange }) {
+function InboxPane({ onUnreadChange }) {
   const [items, setItems] = useState(null);
   const [open, setOpen] = useState(null);
 
@@ -223,7 +223,7 @@ export default function Broadcasts({ onUnreadChange }) {
           </Button>
         ))}
       </div>
-      {sub === "recus" && <Inbox_ onUnreadChange={onUnread} />}
+      {sub === "recus" && <InboxPane onUnreadChange={onUnread} />}
       {sub === "nouveau" && canSend && <Compose onSent={() => { setSentKey((k) => k + 1); setSub("envoyes"); }} />}
       {sub === "envoyes" && canSend && <Sent key={sentKey} />}
     </div>

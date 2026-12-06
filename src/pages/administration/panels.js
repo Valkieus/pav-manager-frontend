@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { X, Bell, ChevronUp, ChevronDown, CreditCard, AlertTriangle, Plus } from 'lucide-react';
 import { Input } from '../../components/ui/input';
 import { Checkbox } from '../../components/ui/checkbox';
@@ -458,6 +458,7 @@ export function NotificationRoutingPanel() {
 
 
 export function FicheEffectifSection({ user, onLinked }) {
+  const { technicien_id: technicienId } = user;
   const [loading, setLoading] = useState(true);
   const [linkedFiche, setLinkedFiche] = useState(null);
   const [unclaimed, setUnclaimed] = useState([]);
@@ -466,14 +467,14 @@ export function FicheEffectifSection({ user, onLinked }) {
   const [showCreate, setShowCreate] = useState(false);
   const [createBranches, setCreateBranches] = useState([]);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const [unclaimedRes, ficheRes] = await Promise.all([
         axios.get(`${API}/techniciens/linkable`).catch(() => axios.get(`${API}/techniciens/unclaimed`)),
-        user.technicien_id
+        technicienId
           ? axios
-              .get(`${API}/techniciens/${user.technicien_id}`)
+              .get(`${API}/techniciens/${technicienId}`)
               .catch(() => ({ data: null }))
           : Promise.resolve({ data: null }),
       ]);
@@ -485,12 +486,11 @@ export function FicheEffectifSection({ user, onLinked }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [technicienId]);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     load();
-  }, [user.id, user.technicien_id]);
+  }, [user.id, load]);
 
   const link = async (technicienId) => {
     setBusy(true);

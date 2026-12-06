@@ -82,4 +82,4 @@ CI=true npm test -- --watchAll=false --runInBand
 REACT_APP_BACKEND_URL=http://localhost:9000 npm run build
 ```
 
-Le build appelle `craco build`, produit `build/` et utilise le preset ESLint react-app. Le test standard de 3A a utilisé la minification normale et ESLint actif. `CI=true npm run build` transforme les avertissements existants en erreurs. Confirmer le contexte `CI`, les versions et la commande du site Netlify depuis sa console, avant publication. Aucun `netlify.toml` Manager n’est suivi dans ce dépôt. L’URL locale de l’exemple sert aux builds isolés.
+Le build appelle `craco build`, produit `build/` et utilise le preset ESLint react-app. La phase 3B a validé le build standard et `CI=true npm run build` après une installation propre. Confirmer le contexte `CI`, les versions et la commande du site Netlify depuis sa console, avant publication. Aucun `netlify.toml` Manager n’est suivi dans ce dépôt. L’URL locale de l’exemple sert aux builds isolés.

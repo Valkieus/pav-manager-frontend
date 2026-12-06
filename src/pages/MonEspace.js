@@ -2,7 +2,6 @@ import { toYmd } from "../lib/dates";
 import { compressImage } from "../lib/compressImage";
 import { BadgeViewer, hasBadgeToShow } from "./dashboard/MonBadgeCard";
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../contexts/AuthContext";
 import { Button } from "../components/ui/button";
@@ -48,7 +47,6 @@ import {
   ShieldCheck,
   Download,
   UserX,
-  GraduationCap,
   IdCard,
   ScanFace,
   Upload,
@@ -78,7 +76,6 @@ const FREQUENCES = [
 
 export default function MonEspace() {
   const { user, isGestionnairePlus } = useAuth();
-  const navigate = useNavigate();
   const [tab, setTab] = useState(() => {
     const t = new URLSearchParams(window.location.search).get("tab"); // ex. /mon-espace?tab=badge
     return ["absences", "badge", "securite", "donnees"].includes(t) ? t : "absences";
@@ -925,7 +922,7 @@ export default function MonEspace() {
               {badgeInfo.badge_photo_url && (
                 <img
                   src={`${process.env.REACT_APP_BACKEND_URL}${badgeInfo.badge_photo_url}`}
-                  alt="Photo envoyée"
+                  alt="Portrait envoyé"
                   className="w-20 h-20 rounded-lg object-cover border border-border shrink-0"
                 />
               )}
@@ -1014,7 +1011,7 @@ export default function MonEspace() {
             ) : badgeInfo?.badge_photo_url ? (
               <img
                 src={`${process.env.REACT_APP_BACKEND_URL}${badgeInfo.badge_photo_url}`}
-                alt="Photo actuelle"
+                alt="Portrait actuel"
                 className="w-20 h-20 rounded-lg object-cover border border-border opacity-70"
               />
             ) : (

@@ -39,7 +39,7 @@ export function BadgeWizard({
     namesDirty.current = false;
     setNamesSaved(false);
     setNames(savedNamesRef.current[badgeDetail?.user_id] || badgeDetail?.badge_names || splitName(tech?.nom));
-  }, [open, tech?.nom, badgeDetail?.badge_names]);
+  }, [open, tech?.nom, badgeDetail?.badge_names, badgeDetail?.user_id]);
   const editNames = (next) => { namesDirty.current = true; setNamesSaved(false); setNames(next); };
   useEffect(() => {
     if (!open || !namesDirty.current || readOnly || !badgeDetail?.user_id) return undefined;
@@ -138,7 +138,7 @@ export function BadgeWizard({
         {step === 1 && (
           <div className="space-y-3">
             {photoUrl ? (
-              <img src={photoUrl} alt="Photo badge" className="mx-auto max-h-80 rounded-lg border object-contain" />
+              <img src={photoUrl} alt="Portrait du badge" className="mx-auto max-h-80 rounded-lg border object-contain" />
             ) : (
               <p className="text-sm text-muted-foreground">Aucune photo envoyée pour le moment.</p>
             )}

@@ -12,7 +12,6 @@ const __precacheManifest = self.__WB_MANIFEST;
 // this closes the loophole where an old, already-registered service worker
 // could keep serving a stale cached build (with outdated nav/permission
 // logic) to a returning user for up to ~24h after a new deploy.
-const CACHE_NAME = 'pav-manager-v3';
 const STATIC_CACHE = 'pav-static-v3';
 const DYNAMIC_CACHE = 'pav-dynamic-v3';
 const API_CACHE = 'pav-api-v3';
@@ -24,19 +23,6 @@ const STATIC_ASSETS = [
   '/manifest.json',
   '/static/js/main.js',
   '/static/css/main.css'
-];
-
-// API routes to cache for offline
-const API_ROUTES = [
-  '/api/techniciens',
-  '/api/salles',
-  '/api/creneaux',
-  '/api/enums',
-  '/api/dashboard/stats',
-  '/api/organigramme',
-  '/api/materiel',
-  '/api/devis',
-  '/api/formations'
 ];
 
 // Install event - cache static assets

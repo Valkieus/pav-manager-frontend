@@ -196,7 +196,7 @@ export function TechDetailDialog({
                         <div className="flex items-center gap-3">
                           <img
                             src={`${process.env.REACT_APP_BACKEND_URL}${badgeDetail.badge_photo_url}`}
-                            alt="Photo badge"
+                            alt="Portrait du badge"
                             className="w-16 h-16 rounded-lg object-cover border"
                           />
                           <a

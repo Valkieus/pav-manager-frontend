@@ -130,7 +130,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [syncThemeFromServer]);
 
   // 428 « mot de passe à changer d'abord » (première connexion SSO LED / Academy / CEC Songs) : on relit le compte, ce qui ouvre la
   // fenêtre obligatoire de changement de mot de passe ; la personne relance ensuite l'ouverture du site.

@@ -93,7 +93,7 @@ import { PlanningHeaderBar } from './planning/PlanningHeaderBar';
 
 
 export default function Planning() {
-  const { canValidate, isAdmin, canManage, isSuperAdmin, user } = useAuth();
+  const { canValidate, canManage, isSuperAdmin, user } = useAuth();
   // "Publier" est réservé à Coordination+ (Coordination, Admin, Super Admin)
   // — un Responsable remplit le brouillon mais ne peut pas le rendre visible
   // aux Techniciens lui-même.
@@ -132,7 +132,7 @@ export default function Planning() {
   const isUndoingRef = useRef(false);
   const [exportingPng, setExportingPng] = useState(false);
   const [exportingXlsx, setExportingXlsx] = useState(false);
-  const [isPrinting, setIsPrinting] = useState(false);
+  const [, setIsPrinting] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1);
   const [currentYear, setCurrentYear] = useState(2026);
   const [activeDay, setActiveDay] = useState("vendredi");
@@ -1760,54 +1760,6 @@ export default function Planning() {
   // Names actually typed into the affectation grid for a given date, across
   // both Vendredi and Dimanche tables — used to detect when someone who
   // declared themselves absent has (accidentally) been scheduled anyway.
-  const namesScheduledOnDate = (dateStr) => {
-    const found = new Set();
-    ["dimanche", "vendredi"].forEach((day) => {
-      const dayDates = dates[day] || [];
-      const dateIdx = dayDates.indexOf(dateStr);
-      if (dateIdx === -1) return;
-      const daySecs = sections[day] || DEFAULT_SECTIONS[day];
-      [...(daySecs.table1 || []), ...(daySecs.table2 || [])].forEach(
-        (section) => {
-          section.roles.forEach((role) => {
-            for (let slotIdx = 0; slotIdx < role.slots; slotIdx++) {
-              const value = affectations[`${role.key}_${slotIdx}`]?.[dateIdx];
-              if (value && value.trim()) found.add(value.trim().toLowerCase());
-            }
-          });
-        },
-      );
-    });
-    return found;
-  };
-
-  const nameMatches = (scheduledSet, fullName) => {
-    const target = fullName.trim().toLowerCase();
-    if (!target) return false;
-    if (scheduledSet.has(target)) return true;
-    for (const scheduled of scheduledSet) {
-      if (scheduled.includes(target) || target.includes(scheduled)) return true;
-    }
-    return false;
-  };
-
-  // Only surface an absence in the banner once it actually collides with the
-  // grid — i.e. the person is scheduled on a date they said they're
-  // unavailable. This re-evaluates on every render, so the banner appears,
-  // disappears, and reappears live as cells are edited.
-  const conflictingAbsences = monthAbsences.filter((a) => {
-    const start = new Date(a.date_debut + "T00:00:00");
-    const end = new Date(a.date_fin + "T00:00:00");
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      const dateStr = `${y}-${m}-${day}`;
-      if (nameMatches(namesScheduledOnDate(dateStr), a.full_name)) return true;
-    }
-    return false;
-  });
-
   // Liste live des absences declarees qui recouvrent une date de ce planning
   // (jour actif) - recalculee a chaque chargement des absences du mois, donc
   // toujours a jour meme si l'absence a ete modifiee ou supprimee apres la

@@ -246,8 +246,6 @@ export default function Formations() {
     }
   };
 
-  const alreadyInterested = (formationId) =>
-    mySuggestions.some((s) => s.formation_id === formationId);
 
   const handleExpressInterest = async (f) => {
     try {

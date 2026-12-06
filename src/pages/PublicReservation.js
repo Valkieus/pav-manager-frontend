@@ -1,5 +1,5 @@
 import { toYmd } from '../lib/dates';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { Button } from '../components/ui/button';
@@ -7,7 +7,6 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
 import {
   Select,
   SelectContent,
@@ -54,17 +53,7 @@ export default function PublicReservation() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  useEffect(() => {
-    checkAccess();
-  }, [token]);
-
-  useEffect(() => {
-    if (accessGranted && selectedDate) {
-      fetchReservations();
-    }
-  }, [accessGranted, selectedDate]);
-
-  const checkAccess = async (pwd = null) => {
+  const checkAccess = useCallback(async (pwd = null) => {
     setLoading(true);
     try {
       const response = await axios.post(`${API}/public/share/${token}/access`, {
@@ -94,16 +83,21 @@ export default function PublicReservation() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
-  const fetchReservations = async () => {
+  const fetchReservations = useCallback(async () => {
     try {
       const response = await axios.get(`${API}/public/share/${token}/reservations?date=${selectedDate}`);
       setReservations(response.data);
     } catch (err) {
       console.error('Error fetching reservations');
     }
-  };
+  }, [token, selectedDate]);
+
+  useEffect(() => { checkAccess(); }, [checkAccess]);
+  useEffect(() => {
+    if (accessGranted && selectedDate) fetchReservations();
+  }, [accessGranted, selectedDate, fetchReservations]);
 
   const handlePasswordSubmit = (e) => {
     e.preventDefault();

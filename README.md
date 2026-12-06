@@ -68,3 +68,18 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+
+## Reproduire le build standard Manager
+
+Le checkout utilise Node.js **24.22.3** (`.nvmrc`), npm **11.19.1** et `package-lock.json`. Le `.npmrc` applique le même mode de résolution lors de la production du lockfile et lors de `npm ci`. Les plages de peer dependencies de CRA 5 et du date picker historique précèdent la pile React et date-fns actuelle. Leur remplacement relève d’un chantier séparé.
+
+```bash
+nvm use
+node --version
+npm --version
+npm ci
+CI=true npm test -- --watchAll=false --runInBand
+REACT_APP_BACKEND_URL=http://localhost:9000 npm run build
+```
+
+Le build appelle `craco build`, produit `build/` et utilise le preset ESLint react-app. Le test standard de 3A a utilisé la minification normale et ESLint actif. `CI=true npm run build` transforme les avertissements existants en erreurs. Confirmer le contexte `CI`, les versions et la commande du site Netlify depuis sa console, avant publication. Aucun `netlify.toml` Manager n’est suivi dans ce dépôt. L’URL locale de l’exemple sert aux builds isolés.

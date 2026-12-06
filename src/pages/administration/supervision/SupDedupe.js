@@ -8,7 +8,6 @@ import { API } from '../constants';
 
 const fmtBytes = (n) => (n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} Go` : `${Math.round((n || 0) / 1024 ** 2)} Mo`);
 
-// Libère de la place : au plus 1 ou 2 copies de chaque fichier LED sur l'ensemble des stockages (R2 et extras supprimés en premier).
 export function SupDedupe({ isSuperAdmin }) {
   const [st, setSt] = useState(null);
   const [max, setMax] = useState(1);
@@ -23,12 +22,11 @@ export function SupDedupe({ isSuperAdmin }) {
     return () => clearInterval(t);
   }, [st?.running, load]);
 
-  const run = async (dry) => {
-    if (!dry && !window.confirm(`Supprimer les copies en trop et ne garder que ${max} copie${max > 1 ? 's' : ''} de chaque fichier LED ?\n\nAvant toute suppression, Planning, Régisseurs et Communication sont sauvegardés ; si une sauvegarde échoue, rien n'est supprimé. La dernière copie d'un fichier n'est jamais supprimée.`)) return;
+  const run = async () => {
     setBusy(true);
     try {
-      await axios.post(`${API}/led/storage/dedupe`, { max_copies: max, dry_run: dry });
-      toast.success(dry ? 'Analyse lancée' : 'Nettoyage lancé');
+      await axios.post(`${API}/led/storage/dedupe`, { max_copies: max, dry_run: true });
+      toast.success('Analyse lancée');
       await load();
     } catch (e) {
       toast.error(e.response?.data?.detail || 'Impossible de lancer');
@@ -42,11 +40,9 @@ export function SupDedupe({ isSuperAdmin }) {
   return (
     <Card>
       <CardHeader className="space-y-0">
-        <CardTitle className="flex items-center gap-2 text-base"><Copy className="w-5 h-5" /> Libérer de la place (doublons des fichiers LED)</CardTitle>
+        <CardTitle className="flex items-center gap-2 text-base"><Copy className="w-5 h-5" /> Dédoublonnage des fichiers LED</CardTitle>
         <CardDescription>
-          Garde au plus 1 ou 2 copies de chaque fichier LED sur l'ensemble des stockages (B2 principal en priorité ; R2 et stockages supplémentaires
-          supprimés en premier). Les sauvegardes Planning / Régisseurs / Communication ne sont jamais touchées et sont refaites avant toute suppression.
-          Commencez par « Analyser » : rien n'est supprimé.
+          Simulation des copies excédentaires. La suppression des médias LED est indisponible.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -60,7 +56,7 @@ export function SupDedupe({ isSuperAdmin }) {
         {!st.running && st.finished_at && !st.error && (
           <p className="text-sm">
             {st.dry_run ? 'Analyse' : 'Nettoyage'} terminé : <strong>{st.excess ?? 0}</strong> copie(s) en trop ({fmtBytes(st.excess_bytes)})
-            {st.dry_run ? ' à supprimer' : ' supprimée(s)'}{st.missing ? ` · ${st.missing} fichier(s) introuvable(s) (non touchés)` : ''}.
+            {st.dry_run ? ' à vérifier' : ' supprimée(s)'}{st.missing ? ` · ${st.missing} fichier(s) introuvable(s) (non touchés)` : ''}.
           </p>
         )}
         {st.error && <p className="text-sm text-destructive">{st.error}</p>}
@@ -70,8 +66,8 @@ export function SupDedupe({ isSuperAdmin }) {
               <option value={1}>Garder 1 copie</option>
               <option value={2}>Garder 2 copies</option>
             </select>
-            <Button size="sm" variant="outline" disabled={busy || st.running} onClick={() => run(true)}>Analyser</Button>
-            <Button size="sm" disabled={busy || st.running} onClick={() => run(false)}>Supprimer les copies en trop</Button>
+            <Button size="sm" variant="outline" disabled={busy || st.running} onClick={run}>Analyser</Button>
+            <Button size="sm" disabled>Supprimer les copies en trop</Button>
           </div>
         )}
       </CardContent>

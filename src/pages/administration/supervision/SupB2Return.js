@@ -12,7 +12,6 @@ const fmtBytes = (n) => (n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} Go` : `
 export function SupB2Return({ isSuperAdmin }) {
   const [plan, setPlan] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [freeCloud, setFreeCloud] = useState(false);
   const [health, setHealth] = useState(null);
   const [hidden, setHidden] = useState({ manual: [], auto: true, down_detected: [] });
   const [testing, setTesting] = useState(false);
@@ -65,10 +64,10 @@ export function SupB2Return({ isSuperAdmin }) {
   };
 
   const start = async (limit, cloud) => {
-    if (!limit && !window.confirm(`Copier ${cloud ? `tous les fichiers du compte « ${cloud} »` : `TOUS les fichiers (${plan?.on_cloudinary ?? '?'})`} vers B2 ?${freeCloud ? "\n\nLes originaux Cloudinary seront supprimés au fur et à mesure (définitif)." : ''}\n\nVous pourrez arrêter à tout moment avec le bouton « Arrêter ».`)) return;
+    if (!limit && !window.confirm(`Copier ${cloud ? `tous les fichiers du compte « ${cloud} »` : `TOUS les fichiers (${plan?.on_cloudinary ?? '?'})`} vers B2 ?\n\nVous pourrez arrêter à tout moment avec le bouton « Arrêter ».`)) return;
     setBusy(true);
     try {
-      await axios.post(`${API}/led/b2-return/start`, { limit, free_cloudinary: freeCloud, cloud: cloud || null });
+      await axios.post(`${API}/led/b2-return/start`, { limit, free_cloudinary: false, cloud: cloud || null });
       toast.success(limit ? `Copie de ${limit} fichiers lancée` : 'Copie lancée');
       await load();
     } catch (e) {
@@ -76,17 +75,6 @@ export function SupB2Return({ isSuperAdmin }) {
     } finally {
       setBusy(false);
     }
-  };
-  const freeCloudinary = async () => {
-    if (!window.confirm("Supprimer chez Cloudinary les originaux des fichiers déjà copiés et vérifiés sur B2 ?\n\nC'est définitif : le retour arrière ne sera plus possible pour eux.")) return;
-    setBusy(true);
-    try {
-      const res = await axios.post(`${API}/led/b2-return/free-cloudinary`, {});
-      toast.success(`${res.data.freed} original(aux) supprimé(s) chez Cloudinary${res.data.skipped ? ` · ${res.data.skipped} ignoré(s)` : ''}`);
-      await load();
-    } catch (e) {
-      toast.error(e.response?.data?.detail || 'Échec');
-    } finally { setBusy(false); }
   };
   const stop = async () => {
     try {
@@ -152,12 +140,6 @@ export function SupB2Return({ isSuperAdmin }) {
             {st.errors.slice(0, 5).map((e, i) => (<li key={i}>{e}</li>))}
           </ul>
         )}
-        {isSuperAdmin() && (
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1 w-4 h-4" checked={freeCloud} onChange={(e) => setFreeCloud(e.target.checked)} />
-            <span>Supprimer l'original chez Cloudinary dès que la copie sur B2 est vérifiée <span className="text-muted-foreground">(une seule copie, pas de doublon ; le retour arrière n'est alors plus possible pour ces fichiers)</span></span>
-          </label>
-        )}
         {plan.by_cloud && Object.keys(plan.by_cloud).length > 0 && (
           <div className="rounded-md border p-2 space-y-1.5" data-testid="b2-by-cloud">
             <div className="flex items-center justify-between gap-2">
@@ -177,7 +159,7 @@ export function SupB2Return({ isSuperAdmin }) {
             {isSuperAdmin() && (
               <label className="flex items-start gap-2 text-xs">
                 <input type="checkbox" className="mt-0.5" checked={hidden.auto} onChange={(e) => saveHidden({ auto: e.target.checked })} />
-                <span>Masquer automatiquement les fichiers d'un compte qui ne livre plus (ils réapparaissent tout seuls quand le compte répond de nouveau).
+                <span>Signaler automatiquement les problèmes de livraison. Le masquage se règle par compte.
                   {hidden.down_detected.length > 0 && <strong className="text-red-600"> En ce moment : {hidden.down_detected.join(', ')}.</strong>}</span>
               </label>
             )}
@@ -195,7 +177,7 @@ export function SupB2Return({ isSuperAdmin }) {
                   <span className="flex-1" />
                   {isSuperAdmin() && (
                     <label className="flex items-center gap-1 text-xs">
-                      <input type="checkbox" checked={hidden.manual.includes(cloud) || hidden.down_detected.includes(cloud)} disabled={hidden.down_detected.includes(cloud) && !hidden.manual.includes(cloud)}
+                      <input type="checkbox" checked={hidden.manual.includes(cloud)}
                         onChange={(e) => saveHidden({ clouds: e.target.checked ? [...hidden.manual, cloud] : hidden.manual.filter((c) => c !== cloud) })} />
                       Masquer sur LED
                     </label>
@@ -214,8 +196,8 @@ export function SupB2Return({ isSuperAdmin }) {
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" disabled={busy || plan.running || !plan.b2_enabled || plan.on_cloudinary === 0} onClick={() => start(5)}>Essai : 5 fichiers</Button>
             <Button size="sm" disabled={busy || plan.running || !plan.b2_enabled || plan.on_cloudinary === 0} onClick={() => start(0)}>Tout copier vers B2</Button>
-            <Button size="sm" variant="outline" disabled={busy || plan.running} onClick={freeCloudinary}>Libérer Cloudinary (fichiers déjà copiés)</Button>
-            <Button size="sm" variant="outline" disabled={busy || plan.running} onClick={rollback}>Annuler (remettre sur Cloudinary)</Button>
+            <Button size="sm" variant="outline" disabled>Libération Cloudinary indisponible</Button>
+            <Button size="sm" variant="outline" disabled={busy || plan.running || plan.verified_rollback !== true} onClick={rollback}>Annuler (remettre sur Cloudinary)</Button>
             <Button size="sm" variant="ghost" onClick={() => setMode(plan.mode === 'b2' ? 'cloudinary' : 'b2')}>
               {plan.mode === 'b2' ? 'Réactiver la copie vers Cloudinary' : 'Passer en « B2 seul »'}
             </Button>

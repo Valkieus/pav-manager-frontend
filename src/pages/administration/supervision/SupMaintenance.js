@@ -11,9 +11,13 @@ const fmt = (n) => (n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} Go` : `${Mat
 // Maintenance quotidienne du stockage (≈ 4 h, heure de Paris) : lancer / simuler à la demande et voir le dernier résultat.
 export function SupMaintenance({ isSuperAdmin }) {
   const [data, setData] = useState(null);
+  const [protections, setProtections] = useState(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => { axios.get(`${API}/admin/maintenance`).then((r) => setData(r.data)).catch(() => setData(null)); }, []);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    axios.get(`${API}/led/storage/protections`).then(({ data }) => setProtections(data)).catch(() => setProtections(null));
+  }, []);
   useEffect(() => {
     if (!data?.running) return undefined;
     const t = setInterval(load, 5000);
@@ -21,7 +25,8 @@ export function SupMaintenance({ isSuperAdmin }) {
   }, [data?.running, load]);
 
   const run = async (dry) => {
-    if (!dry && !window.confirm("Lancer le nettoyage RÉEL maintenant ?\n\n• anciennes sauvegardes retirées de R2/Oracle/secours (si les copies Europe + États-Unis existent)\n• fichiers Cloudinary inutilisés supprimés (garde-fous : plus de 48 h, 300 max par compte)\n• doublons de fichiers LED supprimés (2 copies conservées)\n\nUn rapport vous est envoyé ensuite.")) return;
+    if (!dry && (protections?.destructive_led_cleanup !== false || protections?.snapshot_retention !== true
+      || !window.confirm("Appliquer la rétention des anciennes sauvegardes ? Les médias LED sont seulement analysés."))) return;
     setBusy(true);
     try {
       await axios.post(`${API}/admin/maintenance/run`, null, { params: { dry_run: dry } });
@@ -41,11 +46,19 @@ export function SupMaintenance({ isSuperAdmin }) {
       <CardHeader className="space-y-0">
         <CardTitle className="flex items-center gap-2 text-base"><Sparkles className="w-5 h-5" /> Maintenance quotidienne du stockage</CardTitle>
         <CardDescription>
-          Chaque nuit : anciennes sauvegardes retirées de R2/Oracle/secours (les sauvegardes importantes sont en une copie Europe + une copie États-Unis, 3 fois par jour),
-          fichiers Cloudinary inutilisés supprimés, doublons LED supprimés, puis un rapport clair vous est envoyé.
+          Rétention des anciennes sauvegardes métier et analyse des fichiers LED.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
+        {protections ? (
+          <ul className="text-sm space-y-1">
+            <li>Migration automatique : {protections.automatic_migration ? 'activée' : 'désactivée'}</li>
+            <li>Équilibrage automatique : {protections.automatic_rebalance ? 'activé' : 'désactivé'}</li>
+            <li>Libération Cloudinary : {protections.cloudinary_release ? 'activée' : 'désactivée'}</li>
+            <li>Dédoublonnage : {protections.dedupe_mode === 'simulation' ? 'simulation seule' : 'état inconnu'}</li>
+            <li>Nettoyage destructif LED : {protections.destructive_led_cleanup ? 'actif' : 'indisponible'}</li>
+          </ul>
+        ) : <p className="text-sm text-muted-foreground">État des protections LED non confirmé par le serveur.</p>}
         {data?.running && <p className="text-sm flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> En cours…</p>}
         {last.finished_at ? (
           <div className="text-sm space-y-1">
@@ -58,7 +71,7 @@ export function SupMaintenance({ isSuperAdmin }) {
                 <p>
                   <strong>{a.cloud}</strong> : {a.error ? `injoignable (${a.error})` : a.skipped ? a.skipped : `${a.files} fichier(s) · ${a.unused} non utilisé(s) par l'application →`}
                   {!a.error && !a.skipped && (
-                    <> <span className="text-emerald-600">{a.copies_verifiees ?? 0} copie(s) vérifiée(s) (même nom ET même taille qu'un fichier utilisé : supprimables)</span>, <span className="text-amber-600">{a.meme_nom_a_verifier ?? 0} de même nom, taille différente (à vérifier)</span>, <span className="text-red-500">{a.sans_equivalent ?? 0} sans équivalent (jamais supprimés)</span></>
+                    <> <span className="text-emerald-600">{a.copies_verifiees ?? 0} copie(s) vérifiée(s) (empreinte et taille vérifiées)</span>, <span className="text-amber-600">{a.meme_nom_a_verifier ?? 0} candidat(s) à vérifier</span>, <span className="text-red-500">{a.sans_equivalent ?? 0} sans équivalent (jamais supprimés)</span></>
                   )}
                 </p>
                 {a.warning && <p className="text-amber-600">{a.warning}</p>}
@@ -72,7 +85,7 @@ export function SupMaintenance({ isSuperAdmin }) {
         {isSuperAdmin() && (
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" disabled={busy || data?.running} onClick={() => run(true)}>Simuler (rien supprimé)</Button>
-            <Button size="sm" disabled={busy || data?.running} onClick={() => run(false)} data-testid="maintenance-run">Lancer le nettoyage maintenant</Button>
+            <Button size="sm" disabled={busy || data?.running || protections?.destructive_led_cleanup !== false || protections?.snapshot_retention !== true} onClick={() => run(false)} data-testid="maintenance-run">Appliquer la rétention des sauvegardes</Button>
             <Button size="sm" variant="ghost" disabled={busy} onClick={report}>Envoyer le rapport maintenant</Button>
           </div>
         )}

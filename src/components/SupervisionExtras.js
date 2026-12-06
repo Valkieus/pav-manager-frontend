@@ -150,7 +150,7 @@ export function CloudinaryAccountsCard({ canEdit = false }) {
   };
   const startEvac = async () => {
     if (!evacCloud) { toast.error("Choisissez le compte à vider"); return; }
-    if (!window.confirm(`Vider ENTIÈREMENT le compte « ${evacCloud} » ? Ses médias passent vers les autres comptes Cloudinary puis vers B2. Chaque fichier n'est supprimé de ce compte qu'après copie réussie. Les passes s'enchaînent toutes seules.`)) return;
+    if (reb?.preserves_originals !== true || !window.confirm(`Copier un lot du compte « ${evacCloud} » en conservant les originaux ?`)) return;
     setRebBusy(true);
     try {
       await axios.post(`${API}/led/rebalance-cloudinary`, null, { params: { evacuate: evacCloud } });
@@ -161,7 +161,7 @@ export function CloudinaryAccountsCard({ canEdit = false }) {
     finally { setRebBusy(false); }
   };
   const startReb = async () => {
-    if (!window.confirm("Déplacer des médias du compte le plus chargé vers l'autre compte puis vers B2 ? Chaque fichier n'est supprimé de l'ancien compte qu'après copie réussie.")) return;
+    if (reb?.preserves_originals !== true || !window.confirm("Copier un lot de médias en conservant les originaux ?")) return;
     setRebBusy(true);
     try {
       await axios.post(`${API}/led/rebalance-cloudinary`);
@@ -333,8 +333,7 @@ export function CloudinaryAccountsCard({ canEdit = false }) {
             <div className="space-y-2 rounded-lg border border-dashed p-3">
               <p className="font-semibold">Équilibrage des comptes</p>
               <p className="text-xs text-muted-foreground">
-                Automatique (toutes les 2 h) : les fichiers les plus lourds passent du compte le plus chargé vers le moins chargé (écart de plus de 10 points,
-                destinataire sous 70 %) ; au-dessus de 90 %, le surplus part sur B2 gratuit ; dès 100 %, mode urgence (destinataires jusqu'à 85 %, surplus vers B2). Les crédits affichés se mettent à jour sous 24 h.
+                Chaque passe manuelle copie un lot en conservant les originaux.
               </p>
               {reb?.message && (
                 <p className="text-xs">
@@ -359,7 +358,7 @@ export function CloudinaryAccountsCard({ canEdit = false }) {
               {canEdit && (
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" onClick={simulateReb} disabled={rebBusy || reb?.running}>Simuler</Button>
-                  <Button size="sm" onClick={startReb} disabled={rebBusy || reb?.running}>
+                  <Button size="sm" onClick={startReb} disabled={rebBusy || reb?.running || reb?.preserves_originals !== true}>
                     {(rebBusy || reb?.running) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Équilibrer maintenant
                   </Button>
                 </div>
@@ -384,16 +383,16 @@ export function CloudinaryAccountsCard({ canEdit = false }) {
               )}
               {canEdit && (
                 <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-2" data-testid="evacuate-box">
-                  <span className="text-xs text-muted-foreground">Vider entièrement un compte (ex. avant sa suspension) :</span>
+                  <span className="text-xs text-muted-foreground">Copier un lot depuis un compte :</span>
                   <select value={evacCloud} onChange={(e) => setEvacCloud(e.target.value)} className="h-8 rounded-md border bg-background px-2 text-sm">
                     <option value="">— choisir le compte —</option>
                     {(accounts || []).filter((a) => a.configured).map((a) => (
                       <option key={a.account} value={a.cloud}>Compte {a.account} « {a.cloud} » — {a.usage?.credits_percent ?? "?"} %</option>
                     ))}
                   </select>
-                  <Button size="sm" variant="outline" onClick={simulateEvac} disabled={rebBusy || reb?.running || !evacCloud}>Simuler le vidage</Button>
+                  <Button size="sm" variant="outline" onClick={simulateEvac} disabled={rebBusy || reb?.running || !evacCloud}>Simuler la copie</Button>
                   <Button size="sm" variant="outline" onClick={scanOrphans} disabled={rebBusy || reb?.running || !evacCloud}>Analyser les fichiers non utilisés</Button>
-                  <Button size="sm" variant="destructive" onClick={startEvac} disabled={rebBusy || reb?.running || !evacCloud}>Vider ce compte</Button>
+                  <Button size="sm" variant="outline" onClick={startEvac} disabled={rebBusy || reb?.running || !evacCloud || reb?.preserves_originals !== true}>Copier ce lot</Button>
                 </div>
               )}
             </div>

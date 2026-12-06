@@ -164,15 +164,8 @@ export function SupTools({
                         size="sm"
                         variant="destructive"
                         onClick={handleConfirmOrphanedCleanup}
-                        disabled={
-                          cleanupBusy === "orphan-delete" ||
-                          !isSuperAdmin()
-                        }
-                        title={
-                          !isSuperAdmin()
-                            ? "Réservé à Super Admin (configurable dans Droits d'accès)"
-                            : undefined
-                        }
+                        disabled
+                        title="Le nettoyage des fichiers orphelins est disponible en simulation uniquement"
                       >
                         {cleanupBusy === "orphan-delete" && (
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />

@@ -19,6 +19,7 @@ const SsoLed = lazyWithRetry(() => import("./pages/SsoLed"));
 const SsoSongs = lazyWithRetry(() => import("./pages/SsoSongs"));
 const SsoAcademy = lazyWithRetry(() => import("./pages/SsoAcademy"));
 const Register = lazyWithRetry(() => import("./pages/Register"));
+const ForgotPassword = lazyWithRetry(() => import("./pages/ForgotPassword"));
 const Confidentialite = lazyWithRetry(() => import("./pages/Confidentialite"));
 const Dashboard = lazyWithRetry(() => import("./pages/Dashboard"));
 const Actualites = lazyWithRetry(() => import("./pages/Actualites"));
@@ -123,6 +124,7 @@ function AppRoutes() {
       <Route path="/sso-led" element={<SsoLed />} />
       <Route path="/sso-songs" element={<SsoSongs />} />
       <Route path="/sso-academy" element={<SsoAcademy />} />
+      <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
       <Route path="/inscription" element={<PublicRoute><Register /></PublicRoute>} />
       <Route path="/reservation/:token" element={<PublicReservation />} />
       <Route path="/confidentialite" element={<Confidentialite />} />

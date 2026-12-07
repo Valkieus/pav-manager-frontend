@@ -195,7 +195,11 @@ export default function Login() {
             </Button>
           </form>
 
-          <p className="text-center text-sm mt-6">
+          <p className="text-center text-sm mt-4">
+            <Link to="/mot-de-passe-oublie" className="text-primary hover:underline" data-testid="login-forgot">Mot de passe oublié ?</Link>
+          </p>
+
+          <p className="text-center text-sm mt-4">
             <Link to="/inscription" className="text-primary hover:underline">
               Vous êtes technicien et n'avez pas encore de compte ? Créer mon compte
             </Link>

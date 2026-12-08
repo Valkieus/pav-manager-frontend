@@ -19,6 +19,8 @@ export default function ForgotPassword() {
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [contact, setContact] = useState('');
+  const [note, setNote] = useState('');
   const [err, setErr] = useState('');
 
   const run = async (fn) => {
@@ -26,7 +28,8 @@ export default function ForgotPassword() {
     try { await fn(); } catch (e) { setErr(e.response?.data?.detail || 'Une erreur est survenue, réessayez.'); } finally { setBusy(false); }
   };
   const search = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/forgot-password/lookup`, { query: identifier }); if (!r.data.candidates.length) throw { response: { data: { detail: "Aucun compte trouvé. Vérifiez l'orthographe ou essayez avec votre identifiant." } } }; setCands(r.data.candidates); setStep(15); }); };
-  const choose = (c) => run(async () => { const r = await axios.post(`${API}/auth/forgot-password`, { ref: c.ref }); setRef(c.ref); setMsg(r.data.channel === 'email' ? `Un code à 6 chiffres vient d'être envoyé à ${r.data.masked_email} (valable 15 minutes).` : r.data.message); setStep(r.data.channel === 'email' ? 2 : 4); });
+  const choose = (c) => run(async () => { const r = await axios.post(`${API}/auth/forgot-password`, { ref: c.ref }); setRef(c.ref); if (r.data.channel === 'email') { setMsg(`Un code à 6 chiffres vient d'être envoyé à ${r.data.masked_email} (valable 15 minutes).`); setStep(2); } else setStep(5); });
+  const askHelp = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/forgot-password/request`, { ref, contact, note }); setMsg(r.data.message); setStep(4); }); };
   const reset = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/reset-password`, { ref, code, new_password: pw }); setMsg(r.data.message); setStep(3); }); };
 
   return (
@@ -52,12 +55,22 @@ export default function ForgotPassword() {
               {cands.map((c) => (
                 <button key={c.ref} type="button" onClick={() => choose(c)} disabled={busy} className="w-full text-left rounded-lg border p-3 hover:bg-accent" data-testid="forgot-candidate">
                   <span className="font-medium">{c.label}</span><br />
-                  <span className="text-xs text-muted-foreground">{c.email_hint ? `Code envoyé à ${c.email_hint}` : "Pas d'e-mail : un administrateur sera prévenu"}</span>
+                  <span className="text-xs text-muted-foreground">{c.email_hint ? `Code envoyé à ${c.email_hint}` : "Pas d'e-mail : vous pourrez demander de l'aide au Super Admin"}</span>
                 </button>
               ))}
             </div>
           )}
           {step === 4 && <p className="text-sm text-center">{msg}</p>}
+          {step === 5 && (
+            <form onSubmit={askHelp} className="space-y-4" data-testid="forgot-help">
+              <p className="text-sm text-muted-foreground">Aucun e-mail utilisable n'est enregistré sur ce compte. Laissez un moyen de vous joindre : le Super Admin reviendra vers vous.</p>
+              <div className="space-y-2"><Label htmlFor="fp-contact">Votre e-mail ou téléphone</Label>
+                <Input id="fp-contact" value={contact} onChange={(e) => setContact(e.target.value)} autoCapitalize="none" maxLength={120} data-testid="forgot-contact" /></div>
+              <div className="space-y-2"><Label htmlFor="fp-note">Un mot pour le Super Admin (facultatif)</Label>
+                <Input id="fp-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} /></div>
+              <Button type="submit" className="w-full" disabled={busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Envoyer ma demande au Super Admin'}</Button>
+            </form>
+          )}
           {step === 2 && (
             <form onSubmit={reset} className="space-y-4">
               <p className="text-sm text-muted-foreground">{msg}</p>
@@ -66,6 +79,7 @@ export default function ForgotPassword() {
               <div className="space-y-2"><Label htmlFor="fp-pw">Nouveau mot de passe</Label>
                 <Input id="fp-pw" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required data-testid="forgot-password" /></div>
               <Button type="submit" className="w-full" disabled={busy || code.length !== 6}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Changer le mot de passe'}</Button>
+              <button type="button" className="w-full text-xs text-primary hover:underline" onClick={() => setStep(5)} data-testid="forgot-no-code">Je ne reçois pas le code ou je n'ai plus accès à cet e-mail</button>
             </form>
           )}
           {step === 3 && <p className="text-sm text-center">{msg}</p>}

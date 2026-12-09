@@ -21,6 +21,7 @@ export default function ForgotPassword() {
   const [msg, setMsg] = useState('');
   const [contact, setContact] = useState('');
   const [note, setNote] = useState('');
+  const [notice, setNotice] = useState('');
   const [err, setErr] = useState('');
 
   const run = async (fn) => {
@@ -28,7 +29,8 @@ export default function ForgotPassword() {
     try { await fn(); } catch (e) { setErr(e.response?.data?.detail || 'Une erreur est survenue, réessayez.'); } finally { setBusy(false); }
   };
   const search = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/forgot-password/lookup`, { query: identifier }); if (!r.data.candidates.length) throw { response: { data: { detail: "Aucun compte trouvé. Vérifiez l'orthographe ou essayez avec votre identifiant." } } }; setCands(r.data.candidates); setStep(15); }); };
-  const choose = (c) => run(async () => { const r = await axios.post(`${API}/auth/forgot-password`, { ref: c.ref }); setRef(c.ref); if (r.data.channel === 'email') { setMsg(`Un code à 6 chiffres vient d'être envoyé à ${r.data.masked_email} (valable 15 minutes).`); setStep(2); } else setStep(5); });
+  const choose = (c) => run(async () => { const r = await axios.post(`${API}/auth/forgot-password`, { ref: c.ref }); setRef(c.ref); if (r.data.channel === 'send_failed') setNotice(r.data.message);
+    if (r.data.channel === 'email') { setMsg(`Un code à 6 chiffres vient d'être envoyé à ${r.data.masked_email} (valable 15 minutes).`); setStep(2); } else setStep(5); });
   const askHelp = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/forgot-password/request`, { ref, contact, note }); setMsg(r.data.message); setStep(4); }); };
   const reset = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/reset-password`, { ref, code, new_password: pw }); setMsg(r.data.message); setStep(3); }); };
 
@@ -63,7 +65,7 @@ export default function ForgotPassword() {
           {step === 4 && <p className="text-sm text-center">{msg}</p>}
           {step === 5 && (
             <form onSubmit={askHelp} className="space-y-4" data-testid="forgot-help">
-              <p className="text-sm text-muted-foreground">Aucun e-mail utilisable n'est enregistré sur ce compte. Laissez un moyen de vous joindre : le Super Admin reviendra vers vous.</p>
+              <p className="text-sm text-muted-foreground">{notice || "Aucun e-mail utilisable n'est enregistré sur ce compte."} Laissez un moyen de vous joindre : le Super Admin reviendra vers vous.</p>
               <div className="space-y-2"><Label htmlFor="fp-contact">Votre e-mail ou téléphone</Label>
                 <Input id="fp-contact" value={contact} onChange={(e) => setContact(e.target.value)} autoCapitalize="none" maxLength={120} data-testid="forgot-contact" /></div>
               <div className="space-y-2"><Label htmlFor="fp-note">Un mot pour le Super Admin (facultatif)</Label>

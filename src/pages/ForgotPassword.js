@@ -22,6 +22,7 @@ export default function ForgotPassword() {
   const [contact, setContact] = useState('');
   const [note, setNote] = useState('');
   const [notice, setNotice] = useState('');
+  const [mail, setMail] = useState('');
   const [err, setErr] = useState('');
 
   const run = async (fn) => {
@@ -31,6 +32,7 @@ export default function ForgotPassword() {
   const search = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/forgot-password/lookup`, { query: identifier }); if (!r.data.candidates.length) throw { response: { data: { detail: "Aucun compte trouvé. Vérifiez l'orthographe ou essayez avec votre identifiant." } } }; setCands(r.data.candidates); setStep(15); }); };
   const choose = (c) => run(async () => { const r = await axios.post(`${API}/auth/forgot-password`, { ref: c.ref }); setRef(c.ref); if (r.data.channel === 'send_failed') setNotice(r.data.message);
     if (r.data.channel === 'email') { setMsg(`Un code à 6 chiffres vient d'être envoyé à ${r.data.masked_email} (valable 15 minutes).`); setStep(2); } else setStep(5); });
+  const sendToMail = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/forgot-password`, { ref, email: mail }); if (r.data.channel === 'email') { setMsg(`Un code à 6 chiffres vient d'être envoyé à ${r.data.masked_email} (valable 15 minutes).`); setStep(2); } else { setNotice(r.data.message || ''); } }); };
   const askHelp = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/forgot-password/request`, { ref, contact, note }); setMsg(r.data.message); setStep(4); }); };
   const reset = (e) => { e.preventDefault(); run(async () => { const r = await axios.post(`${API}/auth/reset-password`, { ref, code, new_password: pw }); setMsg(r.data.message); setStep(3); }); };
 
@@ -64,14 +66,23 @@ export default function ForgotPassword() {
           )}
           {step === 4 && <p className="text-sm text-center">{msg}</p>}
           {step === 5 && (
-            <form onSubmit={askHelp} className="space-y-4" data-testid="forgot-help">
+            <div className="space-y-4" data-testid="forgot-help">
+            <form onSubmit={sendToMail} className="space-y-3" data-testid="forgot-tomail">
+              <p className="text-sm font-medium">Recevoir le code par e-mail</p>
+              <div className="space-y-1"><Label htmlFor="fp-mail">Votre adresse e-mail</Label>
+                <Input id="fp-mail" type="email" autoComplete="email" value={mail} onChange={(e) => setMail(e.target.value)} data-testid="forgot-mail" /></div>
+              <Button type="submit" className="w-full" disabled={busy || !mail}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Recevoir mon code'}</Button>
+            </form>
+            <p className="text-center text-xs text-muted-foreground">ou, si vous n'avez pas d'adresse utilisable :</p>
+            <form onSubmit={askHelp} className="space-y-4">
               <p className="text-sm text-muted-foreground">{notice || "Aucun e-mail utilisable n'est enregistré sur ce compte."} Laissez un moyen de vous joindre : le Super Admin reviendra vers vous.</p>
               <div className="space-y-2"><Label htmlFor="fp-contact">Votre e-mail ou téléphone</Label>
                 <Input id="fp-contact" value={contact} onChange={(e) => setContact(e.target.value)} autoCapitalize="none" maxLength={120} data-testid="forgot-contact" /></div>
               <div className="space-y-2"><Label htmlFor="fp-note">Un mot pour le Super Admin (facultatif)</Label>
                 <Input id="fp-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} /></div>
-              <Button type="submit" className="w-full" disabled={busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Envoyer ma demande au Super Admin'}</Button>
+              <Button type="submit" variant="outline" className="w-full" disabled={busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Envoyer ma demande au Super Admin'}</Button>
             </form>
+            </div>
           )}
           {step === 2 && (
             <form onSubmit={reset} className="space-y-4">

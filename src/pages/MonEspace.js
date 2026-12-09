@@ -32,6 +32,7 @@ import {
 } from "../components/ui/dialog";
 import BiometricCard from "../components/BiometricCard";
 import PasswordCard from "../components/PasswordCard";
+import EmailCard from "../components/EmailCard";
 import { Calendar } from "../components/ui/calendar";
 import {
   Popover,
@@ -1063,6 +1064,7 @@ export default function MonEspace() {
       {tab === "securite" && (
         <div className="space-y-4">
           <PasswordCard />
+          <EmailCard />
           <BiometricCard />
         </div>
       )}

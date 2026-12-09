@@ -9,6 +9,7 @@ import { Switch } from '../../components/ui/switch';
 import { Input } from '../../components/ui/input';
 import { MAINTENANCE_PAGES, MAINTENANCE_ROLES } from './constants';
 import { PortalLockCard } from './PortalLockCard';
+import { EmailTestCard } from './EmailTestCard';
 import { BasketValidatorsCard } from './BasketValidatorsCard';
 
 export function MaintenanceTab({
@@ -45,6 +46,7 @@ export function MaintenanceTab({
   return (
     <TabsContent value="maintenance" className="space-y-4">
       <PortalLockCard users={users} canEdit={isSuperAdmin()} />
+      {isSuperAdmin() && <EmailTestCard />}
       <BasketValidatorsCard users={users} canEdit={isSuperAdmin() || isAdmin()} />
 <Card>
         <CardHeader>

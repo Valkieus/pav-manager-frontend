@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { Loader2, LayoutDashboard, ArrowRightLeft, StickyNote, Boxes, Contact2, ChevronDown, ChevronUp, AlertTriangle, QrCode } from 'lucide-react';
 const ParcMateriel = lazyWithRetry(() => import('./ParcMateriel'));
 const KioskParc = lazyWithRetry(() => import('./parc/KioskParc'));
-import { sanitizeContainer } from '../lib/safeHtml';
+import { sanitizeContainer, createSafeContainer } from '../lib/safeHtml';
 import {
   downloadOrShareFile,
   downloadStatusMessage,
@@ -1524,7 +1524,7 @@ export default function Logistique({ kioskMode = false }) {
   const handleExportRegisseursPdf = async () => {
     const preOpenedWindow = reserveTabForIOSFallback();
     setExportingPdf(true);
-    const container = document.createElement('div');
+    const container = createSafeContainer();
     container.style.position = 'fixed';
     container.style.top = '0';
     container.style.left = '-99999px';

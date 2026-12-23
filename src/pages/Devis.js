@@ -40,7 +40,7 @@ import {
 import { toast } from 'sonner';
 import AchatsTab from '../components/AchatsTab';
 import PiecesButton from '../components/Pieces';
-import { sanitizeContainer } from '../lib/safeHtml';
+import { sanitizeContainer, createSafeContainer } from '../lib/safeHtml';
 import {
   Plus,
   FileText,
@@ -299,7 +299,7 @@ export default function DevisAchat() {
     // called window.print() on load — with no app chrome in that tab, once
     // the print dialog was dismissed there was no way back to PAV Manager.
     const statutText = d.statut === 'Validé' ? '✓ VALIDÉ' : d.statut === 'Refusé' ? '✗ REFUSÉ' : '⏳ EN ATTENTE';
-    const container = document.createElement('div');
+    const container = createSafeContainer();
     container.style.position = 'fixed';
     container.style.top = '0';
     container.style.left = '-99999px';

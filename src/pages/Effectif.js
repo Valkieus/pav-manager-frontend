@@ -21,7 +21,7 @@ import {
 import { invalidateTechniciensCache } from "../lib/technicienCache";
 import TeamAbsenceDashboard from "./TeamAbsenceDashboard";
 
-import { sanitizeContainer } from '../lib/safeHtml';
+import { sanitizeContainer, createSafeContainer } from '../lib/safeHtml';
 import { LIVE_POLES, POLES, isLiveMember, polesOf, toRaw } from './effectif/poles';
 import { API, NIVEAU_ORDER, XLSX, getBranchColor, loadXLSX } from './effectif/constants';
 import { TechDetailDialog } from './effectif/TechDetailDialog';
@@ -780,7 +780,7 @@ export default function Effectif() {
     const preOpenedWindow = reserveTabForIOSFallback();
     setExportingFichePdf(true);
     const tech = selectedTech;
-    const container = document.createElement("div");
+    const container = createSafeContainer();
     container.style.position = "fixed";
     container.style.top = "0";
     container.style.left = "-99999px";

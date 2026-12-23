@@ -14,6 +14,7 @@ import { SupDedupe } from './supervision/SupDedupe';
 import { SupRedundancy } from './supervision/SupRedundancy';
 import { SupInfra } from './supervision/SupInfra';
 import { SupOverview } from './supervision/SupOverview';
+import { SupServices } from './supervision/SupServices';
 
 export function SupervisionTab({
   COLLECTIONS_COLLAPSED_COUNT,
@@ -177,6 +178,7 @@ export function SupervisionTab({
       <div className="flex gap-1.5 overflow-x-auto rounded-xl border bg-card p-1.5" role="tablist" aria-label="Catégories de la supervision">
         {[
           ["overview", "Vue d'ensemble", Activity],
+          ...(isSuperAdmin ? [["services", "Services 24/7", Activity]] : []),
           ["infra", "Infrastructure", Server],
           ["stockage", "Stockage", HardDrive],
           ["cloudinary", "Cloudinary (LED)", Cloud],
@@ -207,6 +209,8 @@ export function SupervisionTab({
             systemStatus={systemStatus}
           />
       )}
+
+      {supSection === "services" && isSuperAdmin && <SupServices />}
 
       {supSection === "infra" && (
       <SupInfra

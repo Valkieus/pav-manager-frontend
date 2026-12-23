@@ -38,6 +38,7 @@ const Formations = lazyWithRetry(() => import("./pages/Formations"));
 const Salles = lazyWithRetry(() => import("./pages/Salles"));
 const Documents = lazyWithRetry(() => import("./pages/Documents"));
 const Administration = lazyWithRetry(() => import("./pages/Administration"));
+const Supervision = lazyWithRetry(() => import("./pages/Supervision"));
 const Communication = lazyWithRetry(() => import("./pages/Communication"));
 const PublicReservation = lazyWithRetry(() => import("./pages/PublicReservation"));
 
@@ -145,6 +146,7 @@ function AppRoutes() {
       <Route path="/salles" element={<ProtectedRoute><Salles /></ProtectedRoute>} />
       <Route path="/documents" element={<ProtectedRoute><Documents /></ProtectedRoute>} />
       <Route path="/administration" element={<ProtectedRoute><Administration /></ProtectedRoute>} />
+      <Route path="/supervision" element={<ProtectedRoute><Supervision /></ProtectedRoute>} />
 <Route path="/communication" element={<ProtectedRoute><Communication /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

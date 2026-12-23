@@ -37,6 +37,7 @@ import {
   FileText,
   GraduationCap,
   Settings,
+  Activity,
   Menu,
   Sun,
   Moon,
@@ -240,6 +241,13 @@ const navItems = [
     minRole: "Coordination",
     orPerms: ["admin.groups"], // membre d'un groupe qui accorde la consultation de Groupes & Droits (lecture seule)
   },
+  {
+    path: "/supervision",
+    icon: Activity,
+    label: "Supervision",
+    minRole: "Super Admin",
+    orPerms: ["supervision.services"], // groupe « Supervision — Services 24/7 »
+  },
 ];
 
 // Organisation du menu en grands dossiers. Les droits restent portés par
@@ -256,6 +264,7 @@ const NAV_STRUCTURE = [
   { path: "/devis" },       // Devis & Achat
   { folder: "Contenus", icon: MessageSquare, paths: ["/actualites", "/communication", "/documents", "/elements-led"] },
   { path: "/administration" },
+  { path: "/supervision" },
 ];
 const NAV_FOLDERS_KEY = "nav_open_folders";
 

@@ -1,0 +1,51 @@
+{
+  "name": "pav-regie",
+  "productName": "PAV Régie",
+  "version": "1.0.0",
+  "description": "PAV Régie — application de bureau des régisseurs (stock, entrées/sorties, parc matériel, QR codes).",
+  "author": "PAV — Production Audiovisuelle",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:web": "node build-tools/build-web.mjs",
+    "dist": "node build-tools/build-win.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "resedit": "^3.1.1",
+    "pngjs": "^7.0.0"
+  },
+  "build": {
+    "appId": "fr.pav.regie",
+    "productName": "PAV Régie",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "assets/**",
+      "app/**",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "executableName": "PAV-Regie"
+    },
+    "portable": {
+      "artifactName": "PAV-Regie-${version}-portable.exe"
+    }
+  }
+}

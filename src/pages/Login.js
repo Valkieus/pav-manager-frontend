@@ -108,7 +108,7 @@ export default function Login() {
             <img src="/logo.png" alt="PAV" className="w-16 h-16 object-contain" />
           </div>
           <div>
-            <CardTitle className="text-2xl">PAV Manager</CardTitle>
+            <CardTitle className="text-2xl">{process.env.REACT_APP_REGIE === "1" ? "PAV Régie" : "PAV Manager"}</CardTitle>
             <CardDescription className="mt-2">
               Système de gestion du département PAV
             </CardDescription>

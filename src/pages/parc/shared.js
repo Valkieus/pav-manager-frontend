@@ -3,7 +3,9 @@ export const BACKEND = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND}/api`;
 
 // Adresse écrite dans le QR : ouvre directement la fiche (le téléphone demande la connexion au besoin).
-export const codeUrl = (code) => `${window.location.origin}/parc/${code}`;
+// Adresse publique de PAV Manager (dans l'application de bureau, l'adresse interne n'a pas de sens pour un téléphone qui scanne l'étiquette).
+export const PUBLIC_ORIGIN = process.env.REACT_APP_PUBLIC_ORIGIN || window.location.origin;
+export const codeUrl = (code) => `${PUBLIC_ORIGIN}/parc/${code}`;
 
 // Le QR peut contenir l'adresse complète ; on n'en garde que le code.
 export const extractCode = (raw) => {

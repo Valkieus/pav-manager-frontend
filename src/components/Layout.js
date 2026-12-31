@@ -37,6 +37,8 @@ import {
   FileText,
   GraduationCap,
   Settings,
+  FileSpreadsheet,
+  QrCode,
   Activity,
   Menu,
   Sun,
@@ -234,6 +236,7 @@ const navItems = [
     label: "Communication",
     minRole: "Technicien",
   },
+  ...(process.env.REACT_APP_REGIE === "1" ? [{ path: "/parc-materiel", icon: QrCode, label: "Parc matériel", minRole: "Technicien" }, { path: "/exports", icon: FileSpreadsheet, label: "Exports et rapports", minRole: "Technicien" }] : []),
   {
     path: "/administration",
     icon: Settings,
@@ -603,7 +606,9 @@ export const Layout = ({ children }) => {
   };
 
   // Filter nav items based on user role
-  const filteredNavItems = navItems.filter((item) => hasAccess(item));
+  // Application de bureau « PAV Régie » : seulement les outils des régisseurs.
+  const REGIE_PATHS = ["/logistique", "/parc-materiel", "/exports", "/mon-espace"];
+  const filteredNavItems = navItems.filter((item) => hasAccess(item)).filter((item) => process.env.REACT_APP_REGIE !== "1" || REGIE_PATHS.includes(item.path));
 
   // Menu groupé : chaque entrée du premier niveau est soit un lien, soit un dossier.
   const navTree = (() => {
@@ -912,10 +917,10 @@ ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
               </div>
               <div className="min-w-0">
                 <h1 className="font-semibold text-foreground truncate">
-                  PAV Manager
+                  {process.env.REACT_APP_REGIE === "1" ? "PAV Régie" : "PAV Manager"}
                 </h1>
                 <p className="text-xs text-muted-foreground truncate">
-                  Gestion Technique
+                  {process.env.REACT_APP_REGIE === "1" ? "Application des régisseurs" : "Gestion Technique"}
                 </p>
               </div>
             </div>

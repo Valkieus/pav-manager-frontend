@@ -5,6 +5,12 @@ import App from "@/App";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import "@/utils/pwaInstall"; // enregistre le listener beforeinstallprompt le plus tot possible
 import { isChunkError, reloadForNewVersion } from "@/lib/lazyWithRetry";
+import { installOfflineCache, installDesktopBridge } from "@/regie/offline";
+import RegieStatus from "@/regie/RegieStatus";
+import { startAutoSync } from "@/regie/sync";
+
+const REGIE = process.env.REACT_APP_REGIE === "1";
+if (REGIE) { installOfflineCache(); installDesktopBridge(); startAutoSync(); }
 
 // Nouvelle version déployée pendant qu'un onglet est ouvert : un chunk JS
 // introuvable déclenche un rechargement unique au lieu d'un écran d'erreur.
@@ -17,6 +23,7 @@ root.render(
   <React.StrictMode>
     <ErrorBoundary>
       <App />
+      {REGIE && <RegieStatus />}
     </ErrorBoundary>
   </React.StrictMode>,
 );

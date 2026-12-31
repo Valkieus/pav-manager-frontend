@@ -1,0 +1,16 @@
+@media print {
+  body * { visibility: hidden !important; }
+  #regie-report, #regie-report * { visibility: visible !important; }
+  #regie-report { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; color: #111 !important; background: #fff !important; }
+  .no-print { display: none !important; }
+  #regie-report table { page-break-inside: auto; } #regie-report tr { page-break-inside: avoid; }
+  @page { size: A4; margin: 14mm; }
+}
+#regie-report .rep-h { border-bottom: 3px solid #4f46e5; padding-bottom: 8px; margin-bottom: 16px; }
+#regie-report table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 18px; }
+#regie-report th { background: #1f2a44; color: #fff; text-align: left; padding: 6px 8px; font-weight: 600; }
+#regie-report td { border-bottom: 1px solid #d9deea; padding: 5px 8px; vertical-align: top; }
+#regie-report tr:nth-child(even) td { background: #f5f7fc; }
+#regie-report h2 { font-size: 15px; margin: 18px 0 4px; color: #1f2a44; }
+.rep-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 6px; }
+.rep-kpi { border: 1px solid #d9deea; border-radius: 8px; padding: 8px 10px; background: #fff; color: #111; } .rep-kpi b { display: block; font-size: 20px; } .rep-kpi span { font-size: 11px; color: #5b6478; }

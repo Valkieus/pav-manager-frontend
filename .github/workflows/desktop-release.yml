@@ -1,0 +1,67 @@
+# Publie les applications de bureau PAV (Windows : PAV Manager complet + PAV Régie ; macOS : PAV Manager) dans une release GitHub.
+# Se déclenche quand le fichier desktop-regie/RELEASE (numéro de version) change sur la branche de travail. Tout est fabriqué gratuitement sur les serveurs de GitHub.
+name: PAV Desktop release
+on:
+  push:
+    branches: [claude/dazzling-knuth-f02xiu]
+    paths: ['desktop-regie/RELEASE']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm ci --no-audit --no-fund --legacy-peer-deps
+          npm i --no-save --no-audit --no-fund --legacy-peer-deps @babel/core react-is
+      - working-directory: desktop-regie
+        run: |
+          npm install --no-audit --no-fund
+          node build-tools/build-win.mjs complet
+          node build-tools/build-win.mjs regie
+          ls -la dist/complet/*.exe dist/regie/*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            desktop-regie/dist/complet/*-portable.exe
+            desktop-regie/dist/regie/*-portable.exe
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm ci --no-audit --no-fund --legacy-peer-deps
+          npm i --no-save --no-audit --no-fund --legacy-peer-deps @babel/core react-is
+      - working-directory: desktop-regie
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        run: |
+          npm install --no-audit --no-fund
+          node build-tools/build-web.mjs complet
+          node build-tools/build-mac-ci.mjs complet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: desktop-regie/dist/complet/*.dmg
+  release:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - uses: actions/checkout@v4
+        with: { path: src, sparse-checkout: desktop-regie/RELEASE }
+      - name: Release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ls -la out
+          tag="desktop-v$(tr -d '[:space:]' < src/desktop-regie/RELEASE)"
+          gh release create "$tag" $(find out -type f) --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Applications de bureau PAV $tag" \
+            --notes "PAV Manager (Windows, macOS) et PAV Régie (Windows). Téléchargement depuis PAV Manager en ligne, section Applications. Fichiers non signés (gratuit) : voir les consignes de la page Applications."

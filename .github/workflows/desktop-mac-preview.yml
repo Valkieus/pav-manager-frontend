@@ -1,0 +1,35 @@
+# Aperçu : lance l'application sur un vrai Mac (GitHub, gratuit) avec un faux serveur de démonstration et enregistre des captures d'écran.
+name: PAV Desktop macOS aperçu
+on:
+  push:
+    branches: [claude/dazzling-knuth-f02xiu]
+    paths: ['.github/workflows/desktop-mac-preview.yml', 'desktop-regie/build-tools/shots-complet.cjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm ci --no-audit --no-fund --legacy-peer-deps
+          npm i --no-save --no-audit --no-fund --legacy-peer-deps @babel/core react-is
+      - working-directory: desktop-regie
+        run: |
+          npm install --no-audit --no-fund
+          npm i --no-save --no-audit --no-fund playwright
+          node build-tools/build-web.mjs complet
+      - name: Captures sur macOS
+        working-directory: desktop-regie
+        run: |
+          node build-tools/shots-complet.cjs shots || true
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        with: { name: PAV-Manager-mac-apercu, path: desktop-regie/shots/*.png }
+      - name: Captures en brouillon de release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "mac-preview-${{ github.run_number }}" desktop-regie/shots/*.png --draft --title "Aperçu macOS ${{ github.run_number }}" --notes "Captures de PAV Manager sur macOS" || true

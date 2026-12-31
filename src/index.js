@@ -5,6 +5,14 @@ import App from "@/App";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import "@/utils/pwaInstall"; // enregistre le listener beforeinstallprompt le plus tot possible
 import { isChunkError, reloadForNewVersion } from "@/lib/lazyWithRetry";
+import { installOfflineCache, installDesktopBridge } from "@/regie/offline";
+import RegieStatus from "@/regie/RegieStatus";
+import { startAutoSync } from "@/regie/sync";
+
+const REGIE = process.env.REACT_APP_REGIE === "1";
+const DESKTOP = REGIE || process.env.REACT_APP_DESKTOP === "1";   // application de bureau : édition « Régie » ou « PAV Manager complet »
+if (DESKTOP) { installOfflineCache(); installDesktopBridge(); }
+if (REGIE) startAutoSync();
 
 // Nouvelle version déployée pendant qu'un onglet est ouvert : un chunk JS
 // introuvable déclenche un rechargement unique au lieu d'un écran d'erreur.
@@ -17,6 +25,7 @@ root.render(
   <React.StrictMode>
     <ErrorBoundary>
       <App />
+      {DESKTOP && <RegieStatus />}
     </ErrorBoundary>
   </React.StrictMode>,
 );

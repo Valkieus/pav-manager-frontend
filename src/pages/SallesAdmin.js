@@ -405,7 +405,7 @@ export default function SallesAdmin({ embedded = false }) {
   };
 
   const copyLinkToClipboard = (token) => {
-    const url = `${window.location.origin}/reservation/${token}`;
+    const url = `${process.env.REACT_APP_PUBLIC_ORIGIN || window.location.origin}/reservation/${token}`;
     navigator.clipboard.writeText(url);
     toast.success('Lien copié !');
   };

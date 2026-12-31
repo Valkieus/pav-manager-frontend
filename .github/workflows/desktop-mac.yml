@@ -1,0 +1,51 @@
+# Fabrique l'application de bureau PAV (édition complète) pour macOS, sur les serveurs macOS gratuits de GitHub (signature « ad hoc » gratuite).
+# Se lance à chaque envoi de ce fichier ou du dossier desktop-regie sur la branche de travail ; résultat : artefact « PAV-Manager-mac » + brouillon de release.
+name: PAV Desktop macOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Dépendances de l'interface
+        run: |
+          npm ci --no-audit --no-fund --legacy-peer-deps
+          npm i --no-save --no-audit --no-fund --legacy-peer-deps @babel/core react-is
+      - name: Dépendances du bureau
+        working-directory: desktop-regie
+        run: npm install --no-audit --no-fund
+      - name: Interface web (édition complète)
+        working-directory: desktop-regie
+        run: node build-tools/build-web.mjs complet
+      - name: Application macOS (Apple Silicon + Intel), signature ad hoc
+        working-directory: desktop-regie
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: node build-tools/build-mac-ci.mjs complet
+      - name: Vérification de la signature
+        working-directory: desktop-regie
+        run: |
+          for app in dist/complet/mac-arm64/*.app dist/complet/mac/*.app; do
+            [ -d "$app" ] || continue
+            echo "== $app"; codesign --verify --deep --strict --verbose=2 "$app" || true; codesign -dv "$app" 2>&1 | head -5
+          done
+          ls -la dist/complet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PAV-Manager-mac
+          path: |
+            desktop-regie/dist/complet/*.dmg
+            desktop-regie/dist/complet/*-mac-*.zip
+          retention-days: 14
+      - name: Brouillon de release (téléchargement simple)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="mac-build-${{ github.run_number }}"
+          gh release create "$tag" desktop-regie/dist/complet/*.dmg desktop-regie/dist/complet/*-mac-*.zip --draft --title "PAV Manager macOS (build ${{ github.run_number }})" --notes "Application macOS (signature ad hoc gratuite). Voir la notice d'installation." || true

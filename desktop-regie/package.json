@@ -1,0 +1,23 @@
+{
+  "name": "pav-desktop",
+  "productName": "PAV Desktop",
+  "version": "1.0.0",
+  "description": "Applications de bureau de PAV : PAV Régie (régisseurs) et PAV Manager (complet).",
+  "author": "PAV — Production Audiovisuelle",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:web": "node build-tools/build-web.mjs",
+    "dist": "node build-tools/build-win.mjs regie",
+    "dist:regie": "node build-tools/build-win.mjs regie",
+    "dist:complet": "node build-tools/build-win.mjs complet",
+    "dist:mac": "node build-tools/build-mac.mjs complet"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "resedit": "^3.1.1",
+    "pngjs": "^7.0.0"
+  }
+}

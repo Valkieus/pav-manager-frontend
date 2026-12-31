@@ -28,6 +28,8 @@ const MonEspace = lazyWithRetry(() => import("./pages/MonEspace"));
 const MonBadge = lazyWithRetry(() => import("./pages/MonBadge"));
 const Effectif = lazyWithRetry(() => import("./pages/Effectif"));
 const Logistique = lazyWithRetry(() => import("./pages/Logistique"));
+const Applications = lazyWithRetry(() => import("./pages/Applications"));
+const ExportsPage = lazyWithRetry(() => import("./regie/ExportsPage"));
 const ParcMateriel = lazyWithRetry(() => import("./pages/ParcMateriel"));
 const ElementsLED = lazyWithRetry(() => import("./pages/ElementsLED"));
 // Écran du compte tablette « Régisseurs iPad » — chargé seulement pour ce compte.
@@ -116,7 +118,29 @@ const PublicRoute = ({ children }) => {
   return children;
 };
 
+// Application de bureau « PAV Régie » (REACT_APP_REGIE=1) : seulement la connexion et les outils des régisseurs (Logistique, Parc matériel, Mon espace).
+const REGIE = process.env.REACT_APP_REGIE === "1";
+
+function RegieRoutes() {
+  return (
+    <Suspense fallback={<DelayedLoader />}>
+    <Routes>
+      <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+      <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
+      <Route path="/applications" element={<ProtectedRoute><Applications /></ProtectedRoute>} />
+      <Route path="/logistique" element={<ProtectedRoute><Logistique /></ProtectedRoute>} />
+      <Route path="/parc-materiel" element={<ProtectedRoute><ParcMateriel /></ProtectedRoute>} />
+      <Route path="/parc/:code" element={<ProtectedRoute><ParcMateriel /></ProtectedRoute>} />
+      <Route path="/exports" element={<ProtectedRoute><ExportsPage /></ProtectedRoute>} />
+      <Route path="/mon-espace" element={<ProtectedRoute><MonEspace /></ProtectedRoute>} />
+      <Route path="*" element={<Navigate to="/logistique" replace />} />
+    </Routes>
+    </Suspense>
+  );
+}
+
 function AppRoutes() {
+  if (REGIE) return <RegieRoutes />;
   return (
     <Suspense fallback={<DelayedLoader />}>
     <Routes>
@@ -137,6 +161,7 @@ function AppRoutes() {
       <Route path="/mon-espace" element={<ProtectedRoute><MonEspace /></ProtectedRoute>} />
       <Route path="/mon-badge" element={<ProtectedRoute><MonBadge /></ProtectedRoute>} />
       <Route path="/effectif" element={<ProtectedRoute><Effectif /></ProtectedRoute>} />
+      <Route path="/applications" element={<ProtectedRoute><Applications /></ProtectedRoute>} />
       <Route path="/logistique" element={<ProtectedRoute><Logistique /></ProtectedRoute>} />
       <Route path="/parc-materiel" element={<ProtectedRoute><ParcMateriel /></ProtectedRoute>} />
       <Route path="/parc/:code" element={<ProtectedRoute><ParcMateriel /></ProtectedRoute>} />

@@ -1,7 +1,7 @@
 // PAV Régie — application de bureau (Windows / Linux / macOS).
 // L'interface est celle de PAV Manager réduite aux outils des régisseurs, servie localement (protocole sécurisé « pavregie://app »).
 // Les appels /api sont relayés par ce processus vers le serveur PAV : aucun souci de CORS, aucune adresse de serveur exposée à la page.
-const { app, BrowserWindow, Menu, protocol, net, shell, dialog, ipcMain, session, nativeImage } = require("electron");
+const { app, BrowserWindow, Menu, protocol, net, shell, dialog, ipcMain, session, nativeImage, screen } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const { pathToFileURL } = require("url");
@@ -20,7 +20,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 let win = null;
 const stateFile = () => path.join(app.getPath("userData"), "window-state.json");
 const loadState = () => { try { return JSON.parse(fs.readFileSync(stateFile(), "utf8")); } catch { return {}; } };
-const saveState = () => { try { if (win && !win.isDestroyed() && !win.isMinimized()) fs.writeFileSync(stateFile(), JSON.stringify({ ...win.getNormalBounds(), max: win.isMaximized() })); } catch { /* sans importance */ } };
+const saveState = () => { try { if (win && !win.isDestroyed() && !win.isMinimized()) fs.writeFileSync(stateFile(), JSON.stringify({ ...win.getNormalBounds(), max: win.isMaximized(), zoom: win.webContents.getZoomFactor() })); } catch { /* sans importance */ } };
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf", ".map": "application/json", ".webmanifest": "application/manifest+json", ".wasm": "application/wasm" };
 
@@ -54,14 +54,24 @@ const CSP = [
   "font-src 'self' data:", "connect-src 'self' blob:", "worker-src 'self' blob:", "object-src 'self' blob:", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join("; ");
 
+// Dimensionnement : la fenêtre s'adapte toujours à l'écran (jamais plus grande que la zone utile, jamais hors écran) ;
+// sur un petit écran (portable 1366×768, Mac 13") elle s'ouvre agrandie, avec un zoom adapté ; taille, position et zoom sont mémorisés.
 function createWindow() {
   const st = loadState();
+  const primary = screen.getPrimaryDisplay().workArea;
+  let width = Math.min(st.width || 1360, primary.width), height = Math.min(st.height || 860, primary.height);
+  let x = st.x, y = st.y;
+  const onScreen = Number.isFinite(x) && Number.isFinite(y) && screen.getAllDisplays().some((d) => { const a = d.workArea; return x + 80 < a.x + a.width && x + width - 80 > a.x && y + 40 < a.y + a.height && y > a.y - 20; });
+  if (!onScreen) { x = primary.x + Math.round((primary.width - width) / 2); y = primary.y + Math.round((primary.height - height) / 2); }
+  const small = primary.width < 1400 || primary.height < 800;
   win = new BrowserWindow({
-    width: st.width || 1360, height: st.height || 860, x: st.x, y: st.y, minWidth: 1024, minHeight: 640, show: false, backgroundColor: "#0b0d12",
+    width, height, x, y, minWidth: Math.min(900, primary.width), minHeight: Math.min(600, primary.height), show: false, backgroundColor: "#0b0d12",
     title: EDITION.name, icon: path.join(__dirname, "assets", "icon.png"), autoHideMenuBar: false,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });
-  if (st.max) win.maximize();
+  if (st.max || (small && st.max !== false && !st.width)) win.maximize();
+  win.webContents.on("did-finish-load", () => { win.webContents.setZoomFactor(st.zoom || (primary.width < 1300 ? 0.9 : 1)); });
+  win.on("resize", () => { const [w] = win.getContentSize(); if (w < 1100 && !st.zoom && win.webContents.getZoomFactor() > 0.9) win.webContents.setZoomFactor(0.9); });
   win.once("ready-to-show", () => win.show());
   win.on("close", saveState);
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: "deny" }; });

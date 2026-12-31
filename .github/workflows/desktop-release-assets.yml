@@ -24,5 +24,11 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           find out -type f -exec ls -la {} \;
-          gh release upload "desktop-v${{ steps.meta.outputs.version }}" $(find out -type f) --clobber --repo "${{ github.repository }}"
+          tag="desktop-v${{ steps.meta.outputs.version }}"
+          if gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$tag" $(find out -type f) --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$tag" $(find out -type f) --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Applications de bureau PAV $tag" \
+              --notes "PAV Manager (Windows, macOS) et PAV Régie (Windows). Téléchargement depuis PAV Manager en ligne, section Applications. Fichiers non signés (gratuit)."
+          fi
           gh release view "desktop-v${{ steps.meta.outputs.version }}" --repo "${{ github.repository }}" --json assets --jq '.assets[] | "\(.name) \(.size)"'

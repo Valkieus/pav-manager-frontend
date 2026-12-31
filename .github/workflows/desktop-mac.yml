@@ -2,9 +2,6 @@
 # Se lance à chaque envoi de ce fichier ou du dossier desktop-regie sur la branche de travail ; résultat : artefact « PAV-Manager-mac » + brouillon de release.
 name: PAV Desktop macOS
 on:
-  push:
-    branches: [claude/dazzling-knuth-f02xiu]
-    paths: ['desktop-regie/main.js', 'desktop-regie/preload.js', 'desktop-regie/package.json', 'desktop-regie/build-tools/build-mac-ci.mjs', 'desktop-regie/build-tools/editions.mjs']
   workflow_dispatch:
 permissions:
   contents: write

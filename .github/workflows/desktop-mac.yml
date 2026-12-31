@@ -4,7 +4,7 @@ name: PAV Desktop macOS
 on:
   push:
     branches: [claude/dazzling-knuth-f02xiu]
-    paths: ['.github/workflows/desktop-mac.yml', 'desktop-regie/**']
+    paths: ['desktop-regie/main.js', 'desktop-regie/preload.js', 'desktop-regie/package.json', 'desktop-regie/build-tools/build-mac-ci.mjs', 'desktop-regie/build-tools/editions.mjs']
   workflow_dispatch:
 permissions:
   contents: write

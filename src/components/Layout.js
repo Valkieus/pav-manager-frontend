@@ -236,6 +236,7 @@ const navItems = [
     label: "Communication",
     minRole: "Technicien",
   },
+  ...(process.env.REACT_APP_REGIE !== "1" && process.env.REACT_APP_DESKTOP !== "1" ? [{ path: "/applications", icon: Download, label: "Applications", minRole: "Technicien" }] : []),
   ...(process.env.REACT_APP_REGIE === "1" ? [{ path: "/parc-materiel", icon: QrCode, label: "Parc matériel", minRole: "Technicien" }, { path: "/exports", icon: FileSpreadsheet, label: "Exports et rapports", minRole: "Technicien" }] : []),
   {
     path: "/administration",
@@ -261,6 +262,7 @@ const NAV_STRUCTURE = [
   { path: "/" },
   { path: "/mon-badge" },   // accès direct : le badge, ou la raison pour laquelle il n'est pas encore disponible
   { path: "/mon-espace" },  // absences, sécurité, données personnelles
+  { path: "/applications" }, // applications de bureau (Windows / Mac)
   { folder: "Agenda", icon: CalendarDays, paths: ["/planning", "/salles"] },
   { path: "/logistique" },  // Régisseurs
   { folder: "Équipe", icon: Users, paths: ["/effectif", "/formations"] },

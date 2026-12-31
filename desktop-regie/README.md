@@ -1,4 +1,8 @@
-# PAV Régie — application de bureau des régisseurs
+# PAV Desktop — PAV Régie et PAV Manager (version complète)
+
+Deux éditions de la même application de bureau : **PAV Régie** (outils des régisseurs) et **PAV Manager** (tout PAV Manager). `npm run dist:regie` / `npm run dist:complet` (Windows), macOS : voir `.github/workflows/desktop-mac.yml` (fabrication gratuite sur les Mac de GitHub, signature ad hoc).
+
+## PAV Régie — application de bureau des régisseurs
 
 Application Windows (.exe) qui reprend **tout ce qui existe déjà** pour les régisseurs dans PAV Manager :
 

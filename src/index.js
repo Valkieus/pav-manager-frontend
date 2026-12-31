@@ -10,7 +10,9 @@ import RegieStatus from "@/regie/RegieStatus";
 import { startAutoSync } from "@/regie/sync";
 
 const REGIE = process.env.REACT_APP_REGIE === "1";
-if (REGIE) { installOfflineCache(); installDesktopBridge(); startAutoSync(); }
+const DESKTOP = REGIE || process.env.REACT_APP_DESKTOP === "1";   // application de bureau : édition « Régie » ou « PAV Manager complet »
+if (DESKTOP) { installOfflineCache(); installDesktopBridge(); }
+if (REGIE) startAutoSync();
 
 // Nouvelle version déployée pendant qu'un onglet est ouvert : un chunk JS
 // introuvable déclenche un rechargement unique au lieu d'un écran d'erreur.
@@ -23,7 +25,7 @@ root.render(
   <React.StrictMode>
     <ErrorBoundary>
       <App />
-      {REGIE && <RegieStatus />}
+      {DESKTOP && <RegieStatus />}
     </ErrorBoundary>
   </React.StrictMode>,
 );

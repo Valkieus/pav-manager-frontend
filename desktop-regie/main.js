@@ -10,6 +10,8 @@ const BACKEND = process.env.PAV_BACKEND_URL || "https://pav-backend-eu.onrender.
 const WEB_ORIGIN = "https://pav-manager-app.netlify.app";
 const SCHEME = "pavregie";
 const ROOT = path.join(__dirname, "app");
+// Édition (« PAV Régie » ou « PAV Manager » complet), écrite par le script de fabrication à côté de l'interface.
+const EDITION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "edition.json"), "utf8")); } catch { return { id: "regie", name: "PAV Régie", tagline: "Application des régisseurs", menu: [["Logistique (régisseurs)", "/logistique"], ["Parc matériel (QR codes)", "/parc-materiel"], ["Exports et rapports", "/exports"], ["Mon espace", "/mon-espace"]] }; } })();
 
 protocol.registerSchemesAsPrivileged([{ scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 
@@ -48,15 +50,15 @@ async function handle(request) {
 }
 
 const CSP = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https:", "media-src 'self' blob:",
-  "font-src 'self' data:", "connect-src 'self' blob:", "worker-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https:", "media-src 'self' blob:", "frame-src 'self' blob:",
+  "font-src 'self' data:", "connect-src 'self' blob:", "worker-src 'self' blob:", "object-src 'self' blob:", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join("; ");
 
 function createWindow() {
   const st = loadState();
   win = new BrowserWindow({
     width: st.width || 1360, height: st.height || 860, x: st.x, y: st.y, minWidth: 1024, minHeight: 640, show: false, backgroundColor: "#0b0d12",
-    title: "PAV Régie", icon: path.join(__dirname, "assets", "icon.png"), autoHideMenuBar: false,
+    title: EDITION.name, icon: path.join(__dirname, "assets", "icon.png"), autoHideMenuBar: false,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });
   if (st.max) win.maximize();
@@ -77,11 +79,7 @@ function buildMenu() {
       { label: "Exporter la base locale (JSON)…", accelerator: "CmdOrCtrl+E", click: () => win && win.webContents.send("regie:export-cache") },
       { label: "Imprimer…", accelerator: "CmdOrCtrl+P", click: () => win && win.webContents.print() },
       { type: "separator" }, isMac ? { role: "close", label: "Fermer" } : { role: "quit", label: "Quitter" } ] },
-    { label: "Aller à", submenu: [
-      { label: "Logistique (régisseurs)", accelerator: "CmdOrCtrl+1", click: () => go("/logistique") },
-      { label: "Parc matériel (QR codes)", accelerator: "CmdOrCtrl+2", click: () => go("/parc-materiel") },
-      { label: "Exports et rapports", accelerator: "CmdOrCtrl+3", click: () => go("/exports") },
-      { label: "Mon espace", accelerator: "CmdOrCtrl+4", click: () => go("/mon-espace") } ] },
+    { label: "Aller à", submenu: EDITION.menu.map(([label, to], i) => ({ label, accelerator: `CmdOrCtrl+${i + 1}`, click: () => go(to) })) },
     { label: "Affichage", submenu: [
       { role: "resetZoom", label: "Taille normale" }, { role: "zoomIn", label: "Agrandir" }, { role: "zoomOut", label: "Réduire" },
       { type: "separator" }, { role: "togglefullscreen", label: "Plein écran" } ] },
@@ -89,7 +87,7 @@ function buildMenu() {
       { label: "Ouvrir PAV Manager dans le navigateur", click: () => shell.openExternal(WEB_ORIGIN) },
       { label: "Dossier des données de l'application", click: () => shell.openPath(app.getPath("userData")) },
       { type: "separator" },
-      { label: "À propos de PAV Régie", click: () => dialog.showMessageBox(win, { type: "info", title: "PAV Régie", message: `PAV Régie ${app.getVersion()}`, detail: "Application des régisseurs de PAV — Production Audiovisuelle.\nStock, entrées/sorties, parc matériel et QR codes, avec mode hors ligne en lecture.\n\nLes données sont celles de PAV Manager (serveur PAV).", icon: nativeImage.createFromPath(path.join(__dirname, "assets", "icon.png")) }) } ] },
+      { label: `À propos de ${EDITION.name}`, click: () => dialog.showMessageBox(win, { type: "info", title: EDITION.name, message: `${EDITION.name} ${app.getVersion()}`, detail: `${EDITION.tagline} — PAV, Production Audiovisuelle.\nMode hors ligne en lecture (dernières données connues).\n\nLes données sont celles de PAV Manager (serveur PAV).`, icon: nativeImage.createFromPath(path.join(__dirname, "assets", "icon.png")) }) } ] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(tpl));
 }

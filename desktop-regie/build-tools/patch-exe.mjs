@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import * as ResEdit from "resedit";
 
-export function patchExe(exePath, icoPath, version = "1.0.0") {
+export function patchExe(exePath, icoPath, version = "1.0.0", name = "PAV Régie") {
   const exe = ResEdit.NtExecutable.from(readFileSync(exePath));
   const res = ResEdit.NtExecutableResource.from(exe);
   const ico = ResEdit.Data.IconFile.from(readFileSync(icoPath));
@@ -14,7 +14,7 @@ export function patchExe(exePath, icoPath, version = "1.0.0") {
   const lang = { lang: 1036, codepage: 1200 };
   const [maj, min, pat] = version.split(".").map((x) => parseInt(x, 10) || 0);
   vi.setFileVersion(maj, min, pat, 0, 1036); vi.setProductVersion(maj, min, pat, 0, 1036);
-  vi.setStringValues(lang, { ProductName: "PAV Régie", FileDescription: "PAV Régie — application des régisseurs", CompanyName: "PAV — Production Audiovisuelle", LegalCopyright: "© PAV — Production Audiovisuelle", OriginalFilename: "PAV-Regie.exe", InternalName: "PAV-Regie" });
+  vi.setStringValues(lang, { ProductName: name, FileDescription: `${name} — PAV`, CompanyName: "PAV — Production Audiovisuelle", LegalCopyright: "© PAV — Production Audiovisuelle", OriginalFilename: `${name.replace(/[^A-Za-z]/g, "-")}.exe`, InternalName: name.replace(/[^A-Za-z]/g, "-") });
   vi.outputToResourceEntries(res.entries);
   res.outputResource(exe);
   writeFileSync(exePath, Buffer.from(exe.generate()));

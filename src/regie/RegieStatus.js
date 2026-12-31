@@ -17,7 +17,7 @@ export default function RegieStatus() {
         <button type="button" onClick={() => window.location.reload()} className="rounded-full border border-sky-500/60 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-500 shadow-lg backdrop-blur">
           Nouveautés (iPad / équipe) · Actualiser</button>
       )}
-      {!s.offline && (
+      {!s.offline && process.env.REACT_APP_REGIE === "1" && (
         <button type="button" disabled={y.syncing} onClick={() => fullSync()} title="Copier tout le contenu du serveur dans la base locale"
           className="flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-lg backdrop-blur hover:text-foreground">
           <RefreshCw className={`h-3.5 w-3.5 ${y.syncing ? "animate-spin" : ""}`} />{y.syncing ? "Synchronisation…" : at ? `Synchro ${at}` : "Synchroniser"}</button>

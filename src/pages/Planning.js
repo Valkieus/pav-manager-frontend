@@ -133,8 +133,14 @@ export default function Planning() {
   const [exportingPng, setExportingPng] = useState(false);
   const [exportingXlsx, setExportingXlsx] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1);
-  const [currentYear, setCurrentYear] = useState(2026);
+  const [openedAt] = useState(() => new Date());
+  const [currentMonth, setCurrentMonth] = useState(openedAt.getMonth() + 1);
+  const [currentYear, setCurrentYear] = useState(openedAt.getFullYear());
+  const loadSeq = useRef(0);
+  const loadedMonth = useRef(null);
+  const deniedMonth = useRef(null);
+  const [loadError, setLoadError] = useState(false);
+  const monthKey = currentYear + "-" + currentMonth;
   const [activeDay, setActiveDay] = useState("vendredi");
   // Planning scoping for the Responsable role — a Responsable in a
   // poste/section-scoped group (e.g. Planning_cadreurs) can only fill in
@@ -359,6 +365,9 @@ export default function Planning() {
   );
 
   const fetchData = useCallback(async () => {
+    const seq = ++loadSeq.current;
+    loadedMonth.current = null;
+    setLoadError(false);
     setLoading(true);
     try {
       // Chargée dans son propre try/catch : /techniciens renvoie 403 pour
@@ -392,6 +401,7 @@ export default function Planning() {
         const planningRes = await axios.get(
           `${API}/planning/${currentYear}/${currentMonth}`,
         );
+        if (seq !== loadSeq.current) return;
         setPlanning(planningRes.data);
         setNotPublished(false);
         setDates(planningRes.data.dates || { dimanche: [], vendredi: [] });
@@ -414,6 +424,8 @@ export default function Planning() {
         setAffichageNoms(planningRes.data.affichage_noms || "upper");
         setIgnoredConflicts(planningRes.data.ignored_conflicts || []);
       } catch (e) {
+        if (seq !== loadSeq.current) return;
+        if (e.response?.status !== 404 || !["not_published", "Planning non trouvé"].includes(e.response?.data?.detail)) throw e;
         // "not_published" : le planning existe mais reste un brouillon —
         // distingué de "aucun planning" pour afficher le bon message.
         setNotPublished(e.response?.data?.detail === "not_published");
@@ -434,6 +446,8 @@ export default function Planning() {
         setIgnoredConflicts([]);
         setPlanning(null);
       }
+      loadedMonth.current = currentYear + "-" + currentMonth;
+      deniedMonth.current = null;
       // Un changement de mois recharge des données fraîches — la prochaine
       // modification d'état déclenchée par ce chargement ne doit pas être
       // interprétée comme une action utilisateur par l'autosave.
@@ -446,9 +460,11 @@ export default function Planning() {
       setUndoStack([]);
       setAutoSaveStatus("idle");
     } catch (err) {
+      if (seq !== loadSeq.current) return;
+      setLoadError(true);
       toast.error("Erreur lors du chargement");
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
   }, [currentMonth, currentYear]);
 
@@ -666,9 +682,10 @@ export default function Planning() {
       date_labels: dateLabels,
       affichage_noms: affichageNoms,
       ignored_conflicts: ignoredConflicts,
-      base_affectations: liveRef.current ? liveRef.current.getBase() : undefined,
+      base_affectations: planning?.id && liveRef.current ? liveRef.current.getBase() : undefined,
     }),
     [
+      planning?.id,
       currentMonth,
       currentYear,
       dates,
@@ -685,6 +702,8 @@ export default function Planning() {
   );
 
   const handleSave = async () => {
+    if (loadedMonth.current !== monthKey || notPublished) return;
+    const seq = loadSeq.current;
     setSaving(true);
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
@@ -697,10 +716,14 @@ export default function Planning() {
       } else {
         await axios.post(`${API}/planning`, data);
       }
+      if (seq !== loadSeq.current) return;
+      deniedMonth.current = null;
       toast.success("Planning enregistré");
       setAutoSaveStatus("saved");
       fetchData();
     } catch (err) {
+      if (seq !== loadSeq.current) return;
+      if ([403, 409].includes(err.response?.status)) deniedMonth.current = monthKey;
       toast.error(err.response?.data?.detail || "Erreur");
       setAutoSaveStatus("error");
     } finally {
@@ -815,7 +838,8 @@ export default function Planning() {
   // skipNextAutoSaveRef pour ne jamais sauvegarder "pour rien" juste après
   // avoir ouvert la page ou changé de mois.
   useEffect(() => {
-    if (!canManage()) return undefined;
+    if (!canManage() || loadedMonth.current !== monthKey || notPublished || deniedMonth.current === monthKey) return undefined;
+    const seq = loadSeq.current;
     if (skipNextAutoSaveRef.current) {
       skipNextAutoSaveRef.current = false;
       return undefined;
@@ -823,19 +847,28 @@ export default function Planning() {
     setAutoSaveStatus("pending");
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     autoSaveTimerRef.current = setTimeout(async () => {
+      if (seq !== loadSeq.current || deniedMonth.current === monthKey) return;
       setAutoSaveStatus("saving");
       try {
         const data = buildPlanningPayload();
         if (planning?.id) {
           const res = await axios.put(`${API}/planning/${planning.id}`, data);
+          if (seq !== loadSeq.current) return;
           live.applyServer(res.data.affectations, res.data.updated_at, null, data.affectations);
         } else {
           const res = await axios.post(`${API}/planning`, data);
+          if (seq !== loadSeq.current) return;
           setPlanning(res.data);
         }
         setAutoSaveStatus("saved");
       } catch (err) {
+        if (seq !== loadSeq.current) return;
         setAutoSaveStatus("error");
+        if ([403, 409].includes(err.response?.status) || (err.response?.status === 400 && !planning?.id)) {
+          deniedMonth.current = monthKey;
+          toast.error((err.response.data?.detail || "Enregistrement refusé") + " · Sauvegarde automatique suspendue. Conservez votre saisie avant de recharger.");
+          return;
+        }
         toast.error(
           err.response?.data?.detail || "Échec de l'enregistrement automatique",
         );
@@ -1871,6 +1904,7 @@ export default function Planning() {
     );
   }
 
+  if (loadError && !loading) return <div role="alert" className="p-6">Chargement du mois impossible. <button onClick={fetchData}>Réessayer</button></div>;
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
